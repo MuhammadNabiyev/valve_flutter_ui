@@ -17,6 +17,8 @@ const START_LIQUID = 70;
 const PRESSURE_COLOR = "#1446A0";
 const MAX_PRESSURE_COLOR = "#ED2637";
 
+const TEXT_COLOR = "#ffffffff";
+
 document.documentElement.style.setProperty("--liquid-color", LIQUID_COLOR);
 
 // Pump metrics
@@ -32,12 +34,12 @@ class Pump extends dia.Element {
       type: "Pump",
       size: {
         width: 100,
-        height: 100
+        height: 100,
       },
       power: 0,
       attrs: {
         root: {
-          magnetSelector: "body"
+          magnetSelector: "body",
         },
         body: {
           rx: "calc(w / 2)",
@@ -46,7 +48,7 @@ class Pump extends dia.Element {
           cy: "calc(h / 2)",
           stroke: "gray",
           strokeWidth: 2,
-          fill: "lightgray"
+          fill: "lightgray",
         },
         label: {
           text: "Pump",
@@ -56,18 +58,18 @@ class Pump extends dia.Element {
           y: "calc(h+10)",
           fontSize: 14,
           fontFamily: "sans-serif",
-          fill: "#350100"
+          fill: TEXT_COLOR,
         },
         rotorGroup: {
           transform: "translate(calc(w/2),calc(h/2))",
           event: "element:power:click",
-          cursor: "pointer"
+          cursor: "pointer",
         },
         rotorFrame: {
           r: 40,
           fill: "#eee",
           stroke: "#666",
-          strokeWidth: 2
+          strokeWidth: 2,
         },
         rotorBackground: {
           r: 34,
@@ -75,16 +77,16 @@ class Pump extends dia.Element {
           stroke: "#222",
           strokeWidth: 1,
           style: {
-            transition: "fill 0.5s ease-in-out"
-          }
+            transition: "fill 0.5s ease-in-out",
+          },
         },
         rotor: {
           // d: `M ${a} ${a} ${b} ${r} -${b} ${r} -${a} ${a} -${r} ${b} -${r} -${b} -${a} -${a} -${b} -${r} ${b} -${r} ${a} -${a} ${r} -${b} ${r} ${b} Z`,
           d: `M 0 0 V ${r} l ${-d} ${-l} Z M 0 0 V ${-r} l ${d} ${l} Z M 0 0 H ${r} l ${-l} ${d} Z M 0 0 H ${-r} l ${l} ${-d} Z`,
           stroke: "#222",
           strokeWidth: 3,
-          fill: "#bbb"
-        }
+          fill: "#bbb",
+        },
       },
       ports: {
         groups: {
@@ -93,8 +95,8 @@ class Pump extends dia.Element {
               name: "line",
               args: {
                 start: { x: "calc(w / 2)", y: "calc(h)" },
-                end: { x: "calc(w / 2)", y: 0 }
-              }
+                end: { x: "calc(w / 2)", y: 0 },
+              },
             },
             markup: util.svg`
                             <rect @selector="pipeBody" />
@@ -103,7 +105,7 @@ class Pump extends dia.Element {
             size: { width: 80, height: 30 },
             attrs: {
               portRoot: {
-                magnetSelector: "pipeEnd"
+                magnetSelector: "pipeEnd",
               },
               pipeBody: {
                 width: "calc(w)",
@@ -115,15 +117,15 @@ class Pump extends dia.Element {
                     { offset: "0%", color: "gray" },
                     { offset: "30%", color: "white" },
                     { offset: "70%", color: "white" },
-                    { offset: "100%", color: "gray" }
+                    { offset: "100%", color: "gray" },
                   ],
                   attrs: {
                     x1: "0%",
                     y1: "0%",
                     x2: "0%",
-                    y2: "100%"
-                  }
-                }
+                    y2: "100%",
+                  },
+                },
               },
               pipeEnd: {
                 width: 10,
@@ -131,10 +133,10 @@ class Pump extends dia.Element {
                 y: "calc(h / -2 - 3)",
                 stroke: "gray",
                 strokeWidth: 3,
-                fill: "white"
-              }
-            }
-          }
+                fill: "white",
+              },
+            },
+          },
         },
         items: [
           {
@@ -143,12 +145,12 @@ class Pump extends dia.Element {
             z: 1,
             attrs: {
               pipeBody: {
-                x: "calc(-1 * w)"
+                x: "calc(-1 * w)",
               },
               pipeEnd: {
-                x: "calc(-1 * w)"
-              }
-            }
+                x: "calc(-1 * w)",
+              },
+            },
           },
           {
             id: "right",
@@ -156,12 +158,12 @@ class Pump extends dia.Element {
             z: 0,
             attrs: {
               pipeEnd: {
-                x: "calc(w - 10)"
-              }
-            }
-          }
-        ]
-      }
+                x: "calc(w - 10)",
+              },
+            },
+          },
+        ],
+      },
     };
   }
 
@@ -188,7 +190,7 @@ class Pump extends dia.Element {
 
 const PumpView = dia.ElementView.extend({
   presentationAttributes: dia.ElementView.addPresentationAttributes({
-    power: [POWER_FLAG]
+    power: [POWER_FLAG],
   }),
 
   initFlag: [dia.ElementView.Flags.RENDER, POWER_FLAG],
@@ -213,7 +215,7 @@ const PumpView = dia.ElementView.extend({
     spinAnimation = rotorEl.animate(keyframes, {
       fill: "forwards",
       duration: 1000,
-      iterations: Infinity
+      iterations: Infinity,
     });
     this.spinAnimation = spinAnimation;
     return spinAnimation;
@@ -222,7 +224,7 @@ const PumpView = dia.ElementView.extend({
   togglePower() {
     const { model } = this;
     this.getSpinAnimation().playbackRate = model.power;
-  }
+  },
 });
 
 class ControlValve extends dia.Element {
@@ -232,12 +234,12 @@ class ControlValve extends dia.Element {
       type: "ControlValve",
       size: {
         width: 60,
-        height: 60
+        height: 60,
       },
       open: 1,
       attrs: {
         root: {
-          magnetSelector: "body"
+          magnetSelector: "body",
         },
         body: {
           rx: "calc(w / 2)",
@@ -250,9 +252,9 @@ class ControlValve extends dia.Element {
             type: "radialGradient",
             stops: [
               { offset: "80%", color: "white" },
-              { offset: "100%", color: "gray" }
-            ]
-          }
+              { offset: "100%", color: "gray" },
+            ],
+          },
         },
         liquid: {
           // We use path instead of rect to make it possible to animate
@@ -260,7 +262,7 @@ class ControlValve extends dia.Element {
           d: "M calc(w / 2 + 12) calc(h / 2) h -24",
           stroke: LIQUID_COLOR,
           strokeWidth: 24,
-          strokeDasharray: "3,1"
+          strokeDasharray: "3,1",
         },
         cover: {
           x: "calc(w / 2 - 12)",
@@ -269,7 +271,7 @@ class ControlValve extends dia.Element {
           height: 24,
           stroke: "#333",
           strokeWidth: 2,
-          fill: "#fff"
+          fill: "#fff",
         },
         coverFrame: {
           x: "calc(w / 2 - 15)",
@@ -280,7 +282,7 @@ class ControlValve extends dia.Element {
           strokeWidth: 2,
           fill: "none",
           rx: 1,
-          ry: 1
+          ry: 1,
         },
         stem: {
           width: 10,
@@ -289,7 +291,7 @@ class ControlValve extends dia.Element {
           y: -30,
           stroke: "#333",
           strokeWidth: 2,
-          fill: "#555"
+          fill: "#555",
         },
         control: {
           d: "M 0 0 C 0 -30 60 -30 60 0 Z",
@@ -298,7 +300,7 @@ class ControlValve extends dia.Element {
           strokeWidth: 2,
           rx: 5,
           ry: 5,
-          fill: "#666"
+          fill: "#666",
         },
         label: {
           text: "Valve",
@@ -308,8 +310,8 @@ class ControlValve extends dia.Element {
           y: "calc(h+10)",
           fontSize: 14,
           fontFamily: "sans-serif",
-          fill: "#350100"
-        }
+          fill: TEXT_COLOR,
+        },
       },
       ports: {
         groups: {
@@ -318,8 +320,8 @@ class ControlValve extends dia.Element {
               name: "absolute",
               args: {
                 x: "calc(w / 2)",
-                y: "calc(h / 2)"
-              }
+                y: "calc(h / 2)",
+              },
             },
             markup: util.svg`
                           <rect @selector="pipeBody" />
@@ -328,7 +330,7 @@ class ControlValve extends dia.Element {
             size: { width: 50, height: 30 },
             attrs: {
               portRoot: {
-                magnetSelector: "pipeEnd"
+                magnetSelector: "pipeEnd",
               },
               pipeBody: {
                 width: "calc(w)",
@@ -340,15 +342,15 @@ class ControlValve extends dia.Element {
                     { offset: "0%", color: "gray" },
                     { offset: "30%", color: "white" },
                     { offset: "70%", color: "white" },
-                    { offset: "100%", color: "gray" }
+                    { offset: "100%", color: "gray" },
                   ],
                   attrs: {
                     x1: "0%",
                     y1: "0%",
                     x2: "0%",
-                    y2: "100%"
-                  }
-                }
+                    y2: "100%",
+                  },
+                },
               },
               pipeEnd: {
                 width: 10,
@@ -356,10 +358,10 @@ class ControlValve extends dia.Element {
                 y: "calc(h / -2 - 3)",
                 stroke: "gray",
                 strokeWidth: 3,
-                fill: "white"
-              }
-            }
-          }
+                fill: "white",
+              },
+            },
+          },
         },
         items: [
           {
@@ -368,12 +370,12 @@ class ControlValve extends dia.Element {
             z: 0,
             attrs: {
               pipeBody: {
-                x: "calc(-1 * w)"
+                x: "calc(-1 * w)",
               },
               pipeEnd: {
-                x: "calc(-1 * w)"
-              }
-            }
+                x: "calc(-1 * w)",
+              },
+            },
           },
           {
             id: "right",
@@ -381,12 +383,12 @@ class ControlValve extends dia.Element {
             z: 0,
             attrs: {
               pipeEnd: {
-                x: "calc(w - 10)"
-              }
-            }
-          }
-        ]
-      }
+                x: "calc(w - 10)",
+              },
+            },
+          },
+        ],
+      },
     };
   }
 
@@ -405,7 +407,7 @@ class ControlValve extends dia.Element {
 
 const ControlValveView = dia.ElementView.extend({
   presentationAttributes: dia.ElementView.addPresentationAttributes({
-    open: [OPEN_FLAG]
+    open: [OPEN_FLAG],
   }),
 
   initFlag: [dia.ElementView.Flags.RENDER, OPEN_FLAG],
@@ -434,11 +436,11 @@ const ControlValveView = dia.ElementView.extend({
     const width = Math.round(frameWidth * (1 - opening));
     coverEl.animate(
       {
-        width: [`${width}px`]
+        width: [`${width}px`],
       },
       {
         fill: "forwards",
-        duration: 200
+        duration: 200,
       }
     );
   },
@@ -449,15 +451,15 @@ const ControlValveView = dia.ElementView.extend({
     this.liquidAnimation = liquidEl.animate(
       {
         // 24 matches the length of the liquid path
-        strokeDashoffset: [0, 24]
+        strokeDashoffset: [0, 24],
       },
       {
         fill: "forwards",
         iterations: Infinity,
-        duration: 3000
+        duration: 3000,
       }
     );
-  }
+  },
 });
 
 class HandValve extends dia.Element {
@@ -467,12 +469,12 @@ class HandValve extends dia.Element {
       type: "HandValve",
       size: {
         width: 50,
-        height: 50
+        height: 50,
       },
       power: 0,
       attrs: {
         root: {
-          magnetSelector: "body"
+          magnetSelector: "body",
         },
         body: {
           rx: "calc(w / 2)",
@@ -485,9 +487,9 @@ class HandValve extends dia.Element {
             type: "radialGradient",
             stops: [
               { offset: "70%", color: "white" },
-              { offset: "100%", color: "gray" }
-            ]
-          }
+              { offset: "100%", color: "gray" },
+            ],
+          },
         },
         stem: {
           width: 10,
@@ -496,7 +498,7 @@ class HandValve extends dia.Element {
           y: -30,
           stroke: "#333",
           strokeWidth: 2,
-          fill: "#555"
+          fill: "#555",
         },
         handwheel: {
           width: 60,
@@ -507,7 +509,7 @@ class HandValve extends dia.Element {
           strokeWidth: 2,
           rx: 5,
           ry: 5,
-          fill: "#666"
+          fill: "#666",
         },
         label: {
           text: "Valve",
@@ -517,8 +519,8 @@ class HandValve extends dia.Element {
           y: "calc(h+10)",
           fontSize: "14",
           fontFamily: "sans-serif",
-          fill: "#350100"
-        }
+          fill: TEXT_COLOR,
+        },
       },
       ports: {
         groups: {
@@ -527,8 +529,8 @@ class HandValve extends dia.Element {
               name: "absolute",
               args: {
                 x: "calc(w / 2)",
-                y: "calc(h / 2)"
-              }
+                y: "calc(h / 2)",
+              },
             },
             markup: util.svg`
                           <rect @selector="pipeBody" />
@@ -537,7 +539,7 @@ class HandValve extends dia.Element {
             size: { width: 50, height: 30 },
             attrs: {
               portRoot: {
-                magnetSelector: "pipeEnd"
+                magnetSelector: "pipeEnd",
               },
               pipeBody: {
                 width: "calc(w)",
@@ -549,15 +551,15 @@ class HandValve extends dia.Element {
                     { offset: "0%", color: "gray" },
                     { offset: "30%", color: "white" },
                     { offset: "70%", color: "white" },
-                    { offset: "100%", color: "gray" }
+                    { offset: "100%", color: "gray" },
                   ],
                   attrs: {
                     x1: "0%",
                     y1: "0%",
                     x2: "0%",
-                    y2: "100%"
-                  }
-                }
+                    y2: "100%",
+                  },
+                },
               },
               pipeEnd: {
                 width: 10,
@@ -565,10 +567,10 @@ class HandValve extends dia.Element {
                 y: "calc(h / -2 - 3)",
                 stroke: "gray",
                 strokeWidth: 3,
-                fill: "white"
-              }
-            }
-          }
+                fill: "white",
+              },
+            },
+          },
         },
         items: [
           {
@@ -577,12 +579,12 @@ class HandValve extends dia.Element {
             z: 0,
             attrs: {
               pipeBody: {
-                x: "calc(-1 * w)"
+                x: "calc(-1 * w)",
               },
               pipeEnd: {
-                x: "calc(-1 * w)"
-              }
-            }
+                x: "calc(-1 * w)",
+              },
+            },
           },
           {
             id: "right",
@@ -590,12 +592,12 @@ class HandValve extends dia.Element {
             z: 0,
             attrs: {
               pipeEnd: {
-                x: "calc(w - 10)"
-              }
-            }
-          }
-        ]
-      }
+                x: "calc(w - 10)",
+              },
+            },
+          },
+        ],
+      },
     };
   }
 
@@ -615,18 +617,18 @@ class LiquidTank extends dia.Element {
       type: "LiquidTank",
       size: {
         width: 160,
-        height: 300
+        height: 300,
       },
       attrs: {
         root: {
-          magnetSelector: "body"
+          magnetSelector: "body",
         },
         legs: {
           fill: "none",
           stroke: "#350100",
           strokeWidth: 8,
           strokeLinecap: "round",
-          d: "M 20 calc(h) l -5 10 M calc(w - 20) calc(h) l 5 10"
+          d: "M 20 calc(h) l -5 10 M calc(w - 20) calc(h) l 5 10",
         },
         body: {
           stroke: "gray",
@@ -643,9 +645,9 @@ class LiquidTank extends dia.Element {
               { offset: "0%", color: "gray" },
               { offset: "30%", color: "white" },
               { offset: "70%", color: "white" },
-              { offset: "100%", color: "gray" }
-            ]
-          }
+              { offset: "100%", color: "gray" },
+            ],
+          },
         },
         top: {
           x: 0,
@@ -654,7 +656,7 @@ class LiquidTank extends dia.Element {
           height: 20,
           fill: "none",
           stroke: "gray",
-          strokeWidth: 2
+          strokeWidth: 2,
         },
         label: {
           text: "Tank 1",
@@ -664,9 +666,9 @@ class LiquidTank extends dia.Element {
           y: "calc(h + 10)",
           fontSize: 14,
           fontFamily: "sans-serif",
-          fill: "#350100"
-        }
-      }
+          fill: TEXT_COLOR,
+        },
+      },
     };
   }
 
@@ -694,7 +696,7 @@ const LEVEL_FLAG = "LEVEl";
 const PanelView = dia.ElementView.extend({
   presentationAttributes: dia.ElementView.addPresentationAttributes({
     level: [LEVEL_FLAG],
-    color: [LEVEL_FLAG]
+    color: [LEVEL_FLAG],
   }),
 
   initFlag: [dia.ElementView.Flags.RENDER, LEVEL_FLAG],
@@ -719,14 +721,14 @@ const PanelView = dia.ElementView.extend({
     liquidEl.animate(
       {
         height: [`${height}px`],
-        fill: [color]
+        fill: [color],
       },
       {
         fill: "forwards",
-        duration: 1000
+        duration: 1000,
       }
     );
-  }
+  },
 });
 
 class ConicTank extends dia.Element {
@@ -736,11 +738,11 @@ class ConicTank extends dia.Element {
       type: "ConicTank",
       size: {
         width: 160,
-        height: 100
+        height: 100,
       },
       attrs: {
         root: {
-          magnetSelector: "body"
+          magnetSelector: "body",
         },
         body: {
           stroke: "gray",
@@ -757,9 +759,9 @@ class ConicTank extends dia.Element {
               { offset: "0%", color: "gray" },
               { offset: "30%", color: "white" },
               { offset: "70%", color: "white" },
-              { offset: "100%", color: "gray" }
-            ]
-          }
+              { offset: "100%", color: "gray" },
+            ],
+          },
         },
         top: {
           x: 0,
@@ -768,7 +770,7 @@ class ConicTank extends dia.Element {
           height: 20,
           fill: "none",
           stroke: "gray",
-          strokeWidth: 2
+          strokeWidth: 2,
         },
         bottom: {
           d: "M 0 0 L calc(w) 0 L calc(w / 2 + 10) 70 h -20 Z",
@@ -781,12 +783,12 @@ class ConicTank extends dia.Element {
             stops: [
               { offset: "10%", color: "#aaa" },
               { offset: "30%", color: "#fff" },
-              { offset: "90%", color: "#aaa" }
+              { offset: "90%", color: "#aaa" },
             ],
             attrs: {
-              gradientTransform: "rotate(-10)"
-            }
-          }
+              gradientTransform: "rotate(-10)",
+            },
+          },
         },
         label: {
           text: "Tank 2",
@@ -796,9 +798,9 @@ class ConicTank extends dia.Element {
           y: -10,
           fontSize: 14,
           fontFamily: "sans-serif",
-          fill: "#350100"
-        }
-      }
+          fill: TEXT_COLOR,
+        },
+      },
     };
   }
 
@@ -819,12 +821,12 @@ class Panel extends dia.Element {
       type: "Panel",
       size: {
         width: 100,
-        height: 230
+        height: 230,
       },
       level: 0,
       attrs: {
         root: {
-          magnetSelector: "panelBody"
+          magnetSelector: "panelBody",
         },
         panelBody: {
           x: 0,
@@ -835,12 +837,12 @@ class Panel extends dia.Element {
           ry: 1,
           fill: "lightgray",
           stroke: "gray",
-          strokeWidth: 1
+          strokeWidth: 1,
         },
         panelWindow: {
           // turn the panel over so that we can grow the liquid from the bottom
           // by increasing the height of the bar.
-          transform: "translate(10, 10) rotate(180) translate(-40,-205)"
+          transform: "translate(10, 10) rotate(180) translate(-40,-205)",
         },
         panelTicks: {
           transform: "translate(55, 15)",
@@ -854,7 +856,7 @@ class Panel extends dia.Element {
           fill: "none",
           stroke: "black",
           strokeWidth: 2,
-          strokeLinecap: "round"
+          strokeLinecap: "round",
         },
         panelValues: {
           text: "100\n90\n80\n70\n60\n50\n40\n30\n20\n10\n0",
@@ -864,7 +866,7 @@ class Panel extends dia.Element {
           y: 10,
           lineHeight: step,
           fontSize: 14,
-          fontFamily: "sans-serif"
+          fontFamily: "sans-serif",
         },
         frame: {
           width: 40,
@@ -873,7 +875,7 @@ class Panel extends dia.Element {
           ry: 1,
           fill: "none",
           stroke: "black",
-          strokeWidth: 3
+          strokeWidth: 3,
         },
         liquid: {
           x: 0,
@@ -883,7 +885,7 @@ class Panel extends dia.Element {
           stroke: "black",
           strokeWidth: 2,
           strokeOpacity: 0.2,
-          fill: MIN_LIQUID_COLOR
+          fill: MIN_LIQUID_COLOR,
         },
         glass: {
           x: 0,
@@ -892,7 +894,7 @@ class Panel extends dia.Element {
           height: 200,
           fill: "blue",
           stroke: "none",
-          fillOpacity: 0.1
+          fillOpacity: 0.1,
         },
         label: {
           text: "Tank 1",
@@ -902,9 +904,9 @@ class Panel extends dia.Element {
           y: "calc(h + 10)",
           fontSize: 20,
           fontFamily: "sans-serif",
-          fill: "#350100"
-        }
-      }
+          fill: TEXT_COLOR,
+        },
+      },
     };
   }
 
@@ -937,23 +939,23 @@ class Pipe extends dia.Link {
           strokeWidth: 10,
           strokeLinejoin: "round",
           strokeLinecap: "square",
-          strokeDasharray: "10,20"
+          strokeDasharray: "10,20",
         },
         line: {
           connection: true,
           stroke: "#eee",
           strokeWidth: 10,
           strokeLinejoin: "round",
-          strokeLinecap: "round"
+          strokeLinecap: "round",
         },
         outline: {
           connection: true,
           stroke: "#444",
           strokeWidth: 16,
           strokeLinejoin: "round",
-          strokeLinecap: "round"
-        }
-      }
+          strokeLinecap: "round",
+        },
+      },
     };
   }
 
@@ -968,7 +970,7 @@ class Pipe extends dia.Link {
 
 const PipeView = dia.LinkView.extend({
   presentationAttributes: dia.LinkView.addPresentationAttributes({
-    flow: [FLOW_FLAG]
+    flow: [FLOW_FLAG],
   }),
 
   initFlag: [...dia.LinkView.prototype.initFlag, FLOW_FLAG],
@@ -994,7 +996,7 @@ const PipeView = dia.LinkView.extend({
     flowAnimation = liquidEl.animate(keyframes, {
       fill: "forwards",
       duration: 1000,
-      iterations: Infinity
+      iterations: Infinity,
     });
     this.flowAnimation = flowAnimation;
     return flowAnimation;
@@ -1006,7 +1008,7 @@ const PipeView = dia.LinkView.extend({
     this.getFlowAnimation().playbackRate = flowRate;
     const [liquidEl] = this.findBySelector("liquid");
     liquidEl.style.stroke = flowRate === 0 ? "#ccc" : "";
-  }
+  },
 });
 
 class Zone extends joint.dia.Element {
@@ -1016,14 +1018,14 @@ class Zone extends joint.dia.Element {
       type: "Zone",
       size: {
         width: 120,
-        height: 40
+        height: 40,
       },
       attrs: {
         body: {
           fill: "#ffffff",
           stroke: "#cad8e3",
           strokeWidth: 1,
-          d: "M 0 calc(0.5*h) calc(0.5*h) 0 H calc(w) V calc(h) H calc(0.5*h) Z"
+          d: "M 0 calc(0.5*h) calc(0.5*h) 0 H calc(w) V calc(h) H calc(0.5*h) Z",
         },
         label: {
           fontSize: 14,
@@ -1033,9 +1035,9 @@ class Zone extends joint.dia.Element {
           textVerticalAnchor: "middle",
           textAnchor: "middle",
           x: "calc(w / 2 + 10)",
-          y: "calc(h / 2)"
-        }
-      }
+          y: "calc(h / 2)",
+        },
+      },
     };
   }
 
@@ -1054,17 +1056,16 @@ class Join extends dia.Element {
       type: "Join",
       size: {
         width: 30,
-        height: 30
+        height: 30,
       },
       attrs: {
         body: {
           fill: "#eee",
           stroke: "#666",
           strokeWidth: 2,
-          d:
-            "M 10 0 H calc(w - 10) l 10 10 V calc(h - 10) l -10 10 H 10 l -10 -10 V 10 Z"
-        }
-      }
+          d: "M 10 0 H calc(w - 10) l 10 10 V calc(h - 10) l -10 10 H 10 l -10 -10 V 10 Z",
+        },
+      },
     };
   }
 
@@ -1089,13 +1090,13 @@ const namespace = {
   ControlValve,
   ControlValveView,
   HandValve,
-  Join
+  Join,
 };
 
 const graph = new dia.Graph(
   {},
   {
-    cellNamespace: namespace
+    cellNamespace: namespace,
   }
 );
 
@@ -1109,12 +1110,12 @@ const paper = new dia.Paper({
   background: { color: "#434141ff" },
   interactive: {
     linkMove: false,
-    stopDelegation: false
+    stopDelegation: false,
   },
   cellViewNamespace: namespace,
   defaultAnchor: {
-    name: "perpendicular"
-  }
+    name: "perpendicular",
+  },
 });
 
 paperContainerEl.appendChild(paper.el);
@@ -1122,10 +1123,10 @@ paperContainerEl.appendChild(paper.el);
 // Tanks
 
 const tank1 = new LiquidTank({
-  position: { x: 50, y: 250 }
+  position: { x: 50, y: 250 },
 });
 const panel1 = new Panel({
-  position: { x: 70, y: 300 }
+  position: { x: 70, y: 300 },
 });
 
 // When the tank level changes, update the panel level and color.
@@ -1146,7 +1147,7 @@ tank1.embed(panel1);
 // Tank 2
 
 const tank2 = new ConicTank({
-  position: { x: 820, y: 200 }
+  position: { x: 820, y: 200 },
 });
 
 tank2.addTo(graph);
@@ -1157,9 +1158,9 @@ const pump1 = new Pump({
   position: { x: 460, y: 250 },
   attrs: {
     label: {
-      text: "Pump 1"
-    }
-  }
+      text: "Pump 1",
+    },
+  },
 });
 
 pump1.addTo(graph);
@@ -1169,9 +1170,9 @@ const pump2 = new Pump({
   position: { x: 460, y: 450 },
   attrs: {
     label: {
-      text: "Pump 2"
-    }
-  }
+      text: "Pump 2",
+    },
+  },
 });
 
 pump2.addTo(graph);
@@ -1184,9 +1185,9 @@ const controlValve1 = new ControlValve({
   open: 1,
   attrs: {
     label: {
-      text: "CTRL Valve 1"
-    }
-  }
+      text: "CTRL Valve 1",
+    },
+  },
 });
 
 controlValve1.addTo(graph);
@@ -1196,9 +1197,9 @@ const controlValve2 = new ControlValve({
   open: 0.25,
   attrs: {
     label: {
-      text: "CTRL Valve 2"
-    }
-  }
+      text: "CTRL Valve 2",
+    },
+  },
 });
 
 controlValve2.addTo(graph);
@@ -1209,18 +1210,18 @@ const zone1 = new Zone({
   position: { x: 50, y: 600 },
   attrs: {
     label: {
-      text: "Zone 1"
-    }
-  }
+      text: "Zone 1",
+    },
+  },
 });
 
 const zone2 = new Zone({
   position: { x: 865, y: 600 },
   attrs: {
     label: {
-      text: "Zone 2"
-    }
-  }
+      text: "Zone 2",
+    },
+  },
 });
 
 graph.addCells([zone1, zone2]);
@@ -1233,9 +1234,9 @@ const handValve1 = new HandValve({
   angle: 270,
   attrs: {
     label: {
-      text: "Valve 1"
-    }
-  }
+      text: "Valve 1",
+    },
+  },
 });
 
 handValve1.addTo(graph);
@@ -1246,9 +1247,9 @@ const handValve2 = new HandValve({
   angle: 0,
   attrs: {
     label: {
-      text: "Valve 2"
-    }
-  }
+      text: "Valve 2",
+    },
+  },
 });
 
 handValve2.addTo(graph);
@@ -1259,9 +1260,9 @@ const handValve3 = new HandValve({
   angle: 0,
   attrs: {
     label: {
-      text: "Valve 3"
-    }
-  }
+      text: "Valve 3",
+    },
+  },
 });
 
 handValve3.addTo(graph);
@@ -1269,13 +1270,13 @@ handValve3.addTo(graph);
 // Joins
 
 const join1 = new Join({
-  position: { x: 772, y: 460 }
+  position: { x: 772, y: 460 },
 });
 
 join1.addTo(graph);
 
 const join2 = new Join({
-  position: { x: 810, y: 605 }
+  position: { x: 810, y: 605 },
 });
 
 join2.addTo(graph);
@@ -1286,13 +1287,13 @@ const tank1Pipe1 = new Pipe({
   source: {
     id: tank1.id,
     anchor: { name: "right", args: { dy: -25 } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: controlValve1.id,
     port: "left",
-    anchor: { name: "left" }
-  }
+    anchor: { name: "left" },
+  },
 });
 
 tank1Pipe1.addTo(graph);
@@ -1301,14 +1302,14 @@ const tank1Pipe2 = new Pipe({
   source: {
     id: tank1.id,
     anchor: { name: "bottomRight", args: { dy: -40 } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: controlValve2.id,
     port: "left",
     anchor: { name: "left" },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 tank1Pipe2.addTo(graph);
@@ -1318,21 +1319,21 @@ const tank2Pipe1 = new Pipe({
     id: tank2.id,
     selector: "bottom",
     anchor: { name: "bottom" },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: handValve1.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 tank2Pipe1.addTo(graph);
 
 const ctrlValve1Pipe1 = new Pipe({
   source: { id: controlValve1.id, port: "right", anchor: { name: "right" } },
-  target: { id: pump1.id, port: "left", anchor: { name: "left" } }
+  target: { id: pump1.id, port: "left", anchor: { name: "left" } },
 });
 
 ctrlValve1Pipe1.addTo(graph);
@@ -1342,13 +1343,13 @@ const valve2Pipe1 = new Pipe({
     id: handValve2.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: join1.id,
     anchor: { name: "top" },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 valve2Pipe1.addTo(graph);
@@ -1358,13 +1359,13 @@ const valve1Pipe1 = new Pipe({
     id: handValve1.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: join2.id,
     anchor: { name: "top" },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 valve1Pipe1.addTo(graph);
@@ -1374,14 +1375,14 @@ const pump1Pipe1 = new Pipe({
     id: pump1.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: handValve2.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 pump1Pipe1.addTo(graph);
@@ -1391,13 +1392,13 @@ const valve3Pipe1 = new Pipe({
     id: handValve3.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: join1.id,
     anchor: { name: "left" },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 valve3Pipe1.addTo(graph);
@@ -1407,14 +1408,14 @@ const pump2Pipe1 = new Pipe({
     id: pump2.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: handValve3.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 pump2Pipe1.addTo(graph);
@@ -1425,8 +1426,8 @@ const ctrlValve2Pipe1 = new Pipe({
     id: pump2.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 ctrlValve2Pipe1.addTo(graph);
@@ -1436,13 +1437,13 @@ const zone1Pipe1 = new Pipe({
     id: zone1.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true, dx: 10 } },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: tank1.id,
     anchor: { name: "bottomLeft", args: { dy: -30 } },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 zone1Pipe1.addTo(graph);
@@ -1451,13 +1452,13 @@ const join1Pipe1 = new Pipe({
   source: {
     id: join1.id,
     anchor: { name: "bottom" },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: join2.id,
     anchor: { name: "left" },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 join1Pipe1.addTo(graph);
@@ -1466,13 +1467,13 @@ const join2Pipe1 = new Pipe({
   source: {
     id: join2.id,
     anchor: { name: "right" },
-    connectionPoint: { name: "anchor" }
+    connectionPoint: { name: "anchor" },
   },
   target: {
     id: zone2.id,
     anchor: { name: "left", args: { dx: 10 } },
-    connectionPoint: { name: "anchor" }
-  }
+    connectionPoint: { name: "anchor" },
+  },
 });
 
 join2Pipe1.addTo(graph);
@@ -1491,15 +1492,15 @@ const tankChart = new shapes.chart.Plot({
       fillPadding: { top: 10 },
       data: Array.from({ length: maxPoints }).map((_, i) => ({
         x: i,
-        y: START_LIQUID
-      }))
-    }
+        y: START_LIQUID,
+      })),
+    },
   ],
   axis: {
     "y-axis": {
       min: 0,
       max: 100,
-      ticks: 10
+      ticks: 10,
     },
     "x-axis": {
       tickFormat: function (t) {
@@ -1509,54 +1510,54 @@ const tankChart = new shapes.chart.Plot({
           ":" +
           d.getSeconds().toString().padStart(2, "0")
         );
-      }
-    }
+      },
+    },
   },
   padding: 0,
   markings: [
     {
       name: "max",
-      start: { y: 80 }
+      start: { y: 80 },
     },
     {
       name: "min",
-      end: { y: 20 }
-    }
+      end: { y: 20 },
+    },
   ],
   // Historically, the chart shapes are defined without camel-cased attributes
   attrs: {
     ".": {
-      "font-family": "sans-serif"
+      "font-family": "sans-serif",
     },
     ".level path": {
       stroke: "#0075f2",
       "stroke-width": 1,
       "stroke-opacity": "0.8",
       fill: "#0075f2",
-      "fill-opacity": "0.3"
+      "fill-opacity": "0.3",
     },
     ".marking.max rect": {
       fill: MAX_LIQUID_COLOR,
-      height: 3
+      height: 3,
     },
     ".marking.min rect": {
       fill: MIN_LIQUID_COLOR,
-      height: 3
+      height: 3,
     },
     ".point circle": {
       fill: "#0075f2",
       stroke: "none",
-      opacity: 1
+      opacity: 1,
     },
     ".y-axis > path, .x-axis > path": {
       stroke: "#131e29",
-      "stroke-width": 2
+      "stroke-width": 2,
     },
     ".background rect": {
       fill: "#999",
-      "fill-opacity": "0.1"
-    }
-  }
+      "fill-opacity": "0.1",
+    },
+  },
 });
 
 tankChart.addTo(graph);
@@ -1568,12 +1569,13 @@ const tankChartLink = new shapes.standard.Link({
     line: {
       strokeDasharray: "5 5",
       targetMarker: null,
-      stroke: "#aaa"
-    }
-  }
+      stroke: "#aaa",
+    },
+  },
 });
 
 tankChartLink.addTo(graph);
+// script.js dosyasında gauge1'in tanımını bulun:
 
 const gauge1 = new shapes.chart.Knob({
   position: { x: 380, y: 100 },
@@ -1582,23 +1584,22 @@ const gauge1 = new shapes.chart.Knob({
   max: 10,
   step: 0.1,
   value: 1,
-  fill: PRESSURE_COLOR,
+  fill: PRESSURE_COLOR, // Bu, kadranın arka plan rengidir. TEXT_COLOR yaparsak görünmez olur.
   // Historically, the chart shapes are defined without camel-cased attributes
   attrs: {
     root: {
-      "font-family": "sans-serif"
-    }
+      "font-family": "sans-serif",
+    },
   },
   serieDefaults: {
     startAngle: 90,
-    label: "Ⓟ bar"
+    label: "Ⓟ bar",
   },
   sliceDefaults: {
     legendLabel: "{value:.1f}",
-    onClickEffect: { type: "none" }
-  }
+    onClickEffect: { type: "none" },
+  },
 });
-
 gauge1.addTo(graph);
 
 const gauge1Link = new shapes.standard.Link({
@@ -1613,11 +1614,11 @@ const gauge1Link = new shapes.standard.Link({
         r: 12,
         fill: "#eee",
         stroke: "#666",
-        "stroke-width": 2
+        "stroke-width": 2,
       },
-      stroke: "#aaa"
-    }
-  }
+      stroke: "#aaa",
+    },
+  },
 });
 
 gauge1Link.addTo(graph);
@@ -1648,10 +1649,10 @@ const PumpControl = dia.HighlighterView.extend({
         </foreignObject>
     `,
   events: {
-    "change input": "onChange"
+    "change input": "onChange",
   },
   attributes: {
-    transform: "translate(5, 5)"
+    transform: "translate(5, 5)",
   },
   highlight: function (cellView) {
     this.renderChildren();
@@ -1659,7 +1660,7 @@ const PumpControl = dia.HighlighterView.extend({
   },
   onChange: function (evt) {
     this.cellView.model.power = evt.target.checked ? 1 : 0;
-  }
+  },
 });
 
 const ToggleValveControl = dia.HighlighterView.extend({
@@ -1674,7 +1675,7 @@ const ToggleValveControl = dia.HighlighterView.extend({
         </foreignObject>
     `,
   events: {
-    "click button": "onButtonClick"
+    "click button": "onButtonClick",
   },
   highlight: function (cellView) {
     this.renderChildren();
@@ -1694,7 +1695,7 @@ const ToggleValveControl = dia.HighlighterView.extend({
     const { model } = this.cellView;
     const isOpen = model.get("open");
     model.set("open", !isOpen);
-  }
+  },
 });
 
 const SliderValveControl = dia.HighlighterView.extend({
@@ -1709,7 +1710,7 @@ const SliderValveControl = dia.HighlighterView.extend({
         </foreignObject>
     `,
   events: {
-    "input input": "onInput"
+    "input input": "onInput",
   },
   highlight: function (cellView) {
     const { name = "" } = this.options;
@@ -1740,7 +1741,7 @@ const SliderValveControl = dia.HighlighterView.extend({
   },
   onInput: function (evt) {
     this.cellView.model.set("open", Number(evt.target.value) / 100);
-  }
+  },
 });
 
 // Create all controls and add them to the graph
@@ -1751,7 +1752,7 @@ paper.transformToFitContent({
   useModelGeometry: true,
   padding: { top: 80, bottom: 10, horizontal: 50 },
   horizontalAlign: "middle",
-  verticalAlign: "top"
+  verticalAlign: "top",
 });
 
 // Start rendering the content and highlighters
@@ -1764,38 +1765,38 @@ const toolbar = new ui.Toolbar({
     {
       type: "label",
       name: "title",
-      text: "SCADA: Piping & Instrumentation Diagram"
+      text: "SCADA: Piping & Instrumentation Diagram",
     },
     {
-      type: "separator"
+      type: "separator",
     },
     {
       type: "checkbox",
       name: "controls",
       label: "Controls",
-      value: true
+      value: true,
     },
     {
       type: "checkbox",
       name: "instrumentation",
       label: "Instrumentation",
-      value: true
+      value: true,
     },
     {
-      type: "separator"
+      type: "separator",
     },
     {
       type: "label",
-      text: "Color"
+      text: "Color",
     },
     {
       type: "color-picker",
       name: "color",
       value: getComputedStyle(document.documentElement).getPropertyValue(
         "--accent-color"
-      )
-    }
-  ]
+      ),
+    },
+  ],
 });
 
 toolbarContainerEl.appendChild(toolbar.el);
@@ -1818,7 +1819,7 @@ toolbar.on({
   },
   "color:input": (value) => {
     document.documentElement.style.setProperty("--accent-color", value);
-  }
+  },
 });
 
 function addControls(paper) {
@@ -1827,7 +1828,7 @@ function addControls(paper) {
     switch (cell.get("type")) {
       case "ControlValve":
         SliderValveControl.add(cell.findView(paper), "root", "slider", {
-          name: cell.attr("label/text")
+          name: cell.attr("label/text"),
         });
         break;
       case "HandValve":
