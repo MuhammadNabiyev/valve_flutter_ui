@@ -1106,7 +1106,7 @@ const paper = new dia.Paper({
   async: true,
   frozen: true,
   sorting: dia.Paper.sorting.APPROX,
-  background: { color: "#F3F7F6" },
+  background: { color: "#434141ff" },
   interactive: {
     linkMove: false,
     stopDelegation: false
