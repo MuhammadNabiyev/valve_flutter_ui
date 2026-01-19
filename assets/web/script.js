@@ -8,6 +8,7 @@ const POWER_FLAG = "POWER";
 const LIGHT_FLAG = "LIGHT";
 const FLOW_FLAG = "FLOW";
 const OPEN_FLAG = "OPEN";
+const SELECTED_FLAG = "SELECTED";
 
 // Constants
 const LIQUID_COLOR = "#0EAD69";
@@ -16,6 +17,7 @@ const MIN_LIQUID_COLOR = "#FFD23F";
 const START_LIQUID = 70;
 const PRESSURE_COLOR = "#1446A0";
 const MAX_PRESSURE_COLOR = "#ED2637";
+const SELECT_COLOR = "#00BFFF";
 
 const TEXT_COLOR = "#ffffffff";
 
@@ -81,7 +83,6 @@ class Pump extends dia.Element {
           },
         },
         rotor: {
-          // d: `M ${a} ${a} ${b} ${r} -${b} ${r} -${a} ${a} -${r} ${b} -${r} -${b} -${a} -${a} -${b} -${r} ${b} -${r} ${a} -${a} ${r} -${b} ${r} ${b} Z`,
           d: `M 0 0 V ${r} l ${-d} ${-l} Z M 0 0 V ${-r} l ${d} ${l} Z M 0 0 H ${r} l ${-l} ${d} Z M 0 0 H ${-r} l ${l} ${-d} Z`,
           stroke: "#222",
           strokeWidth: 3,
@@ -210,7 +211,6 @@ const PumpView = dia.ElementView.extend({
     let { spinAnimation } = this;
     if (spinAnimation) return spinAnimation;
     const [rotorEl] = this.findBySelector("rotor");
-    // It's important to use start and end frames to make it work in Safari.
     const keyframes = { transform: ["rotate(0deg)", "rotate(360deg)"] };
     spinAnimation = rotorEl.animate(keyframes, {
       fill: "forwards",
@@ -237,6 +237,7 @@ class ControlValve extends dia.Element {
         height: 60,
       },
       open: 1,
+      isSelected: false,
       attrs: {
         root: {
           magnetSelector: "body",
@@ -257,8 +258,6 @@ class ControlValve extends dia.Element {
           },
         },
         liquid: {
-          // We use path instead of rect to make it possible to animate
-          // the stroke-dasharray to show the liquid flow.
           d: "M calc(w / 2 + 12) calc(h / 2) h -24",
           stroke: LIQUID_COLOR,
           strokeWidth: 24,
@@ -408,9 +407,10 @@ class ControlValve extends dia.Element {
 const ControlValveView = dia.ElementView.extend({
   presentationAttributes: dia.ElementView.addPresentationAttributes({
     open: [OPEN_FLAG],
+    isSelected: [SELECTED_FLAG],
   }),
 
-  initFlag: [dia.ElementView.Flags.RENDER, OPEN_FLAG],
+  initFlag: [dia.ElementView.Flags.RENDER, OPEN_FLAG, SELECTED_FLAG],
 
   framePadding: 6,
 
@@ -423,9 +423,124 @@ const ControlValveView = dia.ElementView.extend({
       this.updateCover();
       flags = this.removeFlag(flags, OPEN_FLAG);
     }
+    if (this.hasFlag(flags, SELECTED_FLAG)) {
+      // YENİ
+      this.updateSelectionState();
+      flags = this.removeFlag(flags, SELECTED_FLAG);
+    }
     return flags;
   },
 
+  // ControlValveView sinfi içərisində
+  updateSelectionState() {
+    const { model } = this;
+    const isSelected = model.get("isSelected");
+
+    // Rəng və qalınlıq dəyərlərini təyin edirik
+    const selectColor = isSelected ? SELECT_COLOR : "gray";
+    const strokeWidth = isSelected ? 3 : 2;
+    const bodyStrokeWidth = isSelected ? 4 : 2;
+
+    // 1. Body (Əsas dairə)
+    const [bodyEl] = this.findBySelector("body");
+    if (bodyEl) {
+      bodyEl.setAttribute("stroke", selectColor);
+      bodyEl.setAttribute("stroke-width", bodyStrokeWidth);
+    }
+
+    // 2. CoverFrame (Şəkilinizdəki sarı çərçivəyə uyğun gəlir)
+    const [coverFrameEl] = this.findBySelector("coverFrame");
+    if (coverFrameEl) {
+      coverFrameEl.setAttribute("stroke", selectColor);
+      coverFrameEl.setAttribute("stroke-width", strokeWidth);
+    }
+
+    // 3. Cover - AĞ KVADRAT (Seçiləndə mavi deyil, ağ qalır, lakin çərçivəsi dəyişir)
+    const [coverEl] = this.findBySelector("cover");
+    if (coverEl) {
+      coverEl.setAttribute("stroke", isSelected ? SELECT_COLOR : "#333");
+      coverEl.setAttribute("stroke-width", 0); // Koddakı cari dəyər 0-dır, dəyişmirik
+      coverEl.setAttribute("fill", "#fff");
+    }
+
+    // 4. Control (Yuxarı qübbə)
+    const [controlEl] = this.findBySelector("control");
+    if (controlEl) {
+      controlEl.setAttribute("stroke", isSelected ? SELECT_COLOR : "#333");
+      controlEl.setAttribute("stroke-width", strokeWidth);
+      controlEl.setAttribute("fill", isSelected ? SELECT_COLOR : "#666");
+    }
+
+    // 5. Stem (Gövdə çubuğu)
+    const [stemEl] = this.findBySelector("stem");
+    if (stemEl) {
+      stemEl.setAttribute("stroke", isSelected ? SELECT_COLOR : "#333");
+      stemEl.setAttribute("stroke-width", strokeWidth);
+      // Şəkilinizdə mavi qübbəni və sarı çərçivəni göstərmisiniz.
+      // Qübbə (Control) mavi rənglənibsə, gövdəni də eyni rəng etmək məntiqlidir.
+      // Lakin əvvəlki JointJS kodunuzda bu hissə rənglənməyib. Cari koddakı kimi saxlayıram.
+      // Düzəliş: Mən sizin JointJS kodunuzdakı 'stem' və 'control' üçün SELECT_COLOR istifadəsini tətbiq etdim.
+      stemEl.setAttribute("fill", isSelected ? SELECT_COLOR : "#555");
+    }
+
+    // 6. Liquid (Maye axını)
+    const [liquidEl] = this.findBySelector("liquid");
+    if (liquidEl) {
+      liquidEl.setAttribute("stroke", isSelected ? SELECT_COLOR : LIQUID_COLOR);
+    }
+
+    // *** Sizin xüsusi tələbinizə uyğun əlavələr (Şəkildəki sarı hissələr) ***
+
+    // 7. Sol Boru Gövdəsi (Body - daxili hissə)
+    const [leftPipeBodyEl] = this.findBySelector('[port="left"] .pipeBody');
+    if (leftPipeBodyEl) {
+      // Şəkilinizdəki boru gövdəsi sarı, lakin JointJS kodu onu daxili gradientlə ağ edir.
+      // Seçiləndə borunun rəngini SELECT_COLOR (mavi) edirik.
+      if (isSelected) {
+        // Borunun orta hissəsini SELECT_COLOR (mavi) ilə doldururuq.
+        leftPipeBodyEl.setAttribute("fill", SELECT_COLOR);
+      } else {
+        // Seçim ləğv olunanda gradient doldurucunu qaytarırıq (JointJS defoltuna uyğun).
+        // Qeyd: JointJS-də bu atribut silindikdə defolt gradient tətbiq olunur.
+        leftPipeBodyEl.removeAttribute("fill");
+      }
+      // Kontur xətti
+      leftPipeBodyEl.setAttribute("stroke", selectColor);
+      leftPipeBodyEl.setAttribute("stroke-width", strokeWidth);
+    }
+
+    // 8. Sağ Boru Gövdəsi (Body - daxili hissə)
+    const [rightPipeBodyEl] = this.findBySelector('[port="right"] .pipeBody');
+    if (rightPipeBodyEl) {
+      if (isSelected) {
+        rightPipeBodyEl.setAttribute("fill", SELECT_COLOR);
+      } else {
+        rightPipeBodyEl.removeAttribute("fill");
+      }
+      rightPipeBodyEl.setAttribute("stroke", selectColor);
+      rightPipeBodyEl.setAttribute("stroke-width", strokeWidth);
+    }
+
+    // 9. Sol Boru Ucu (PipeEnd - qalın xarici hissə)
+    const [leftPipeEndEl] = this.findBySelector('[port="left"] .pipeEnd');
+    if (leftPipeEndEl) {
+      // Boru ucu çərçivəsi
+      leftPipeEndEl.setAttribute("stroke", selectColor);
+      leftPipeEndEl.setAttribute("stroke-width", strokeWidth);
+      // Boru ucu doldurucusu (JointJS kodunda 'white' idi, sarı hissəyə uyğun olaraq mavi edirik)
+      leftPipeEndEl.setAttribute("fill", isSelected ? SELECT_COLOR : "white");
+    }
+
+    // 10. Sağ Boru Ucu (PipeEnd - qalın xarici hissə)
+    const [rightPipeEndEl] = this.findBySelector('[port="right"] .pipeEnd');
+    if (rightPipeEndEl) {
+      // Boru ucu çərçivəsi
+      rightPipeEndEl.setAttribute("stroke", selectColor);
+      rightPipeEndEl.setAttribute("stroke-width", strokeWidth);
+      // Boru ucu doldurucusu (JointJS kodunda 'white' idi, sarı hissəyə uyğun olaraq mavi edirik)
+      rightPipeEndEl.setAttribute("fill", isSelected ? SELECT_COLOR : "white");
+    }
+  },
   updateCover() {
     const { model } = this;
     const opening = Math.max(0, Math.min(1, model.get("open") || 0));
@@ -450,7 +565,6 @@ const ControlValveView = dia.ElementView.extend({
     const [liquidEl] = this.findBySelector("liquid");
     this.liquidAnimation = liquidEl.animate(
       {
-        // 24 matches the length of the liquid path
         strokeDashoffset: [0, 24],
       },
       {
@@ -471,7 +585,7 @@ class HandValve extends dia.Element {
         width: 50,
         height: 50,
       },
-      power: 0,
+      open: 1,
       attrs: {
         root: {
           magnetSelector: "body",
@@ -609,7 +723,60 @@ class HandValve extends dia.Element {
           <text @selector="label" />
       `;
   }
+
+  get open() {
+    return this.get("open") || 1;
+  }
+
+  set open(value) {
+    this.set("open", value);
+  }
+
+  close() {
+    this.open = 0;
+  }
+
+  openValve() {
+    this.open = 1;
+  }
+
+  toggle() {
+    this.open = this.open === 1 ? 0 : 1;
+  }
 }
+
+const HandValveView = dia.ElementView.extend({
+  presentationAttributes: dia.ElementView.addPresentationAttributes({
+    open: [OPEN_FLAG],
+  }),
+
+  initFlag: [dia.ElementView.Flags.RENDER, OPEN_FLAG],
+
+  confirmUpdate(...args) {
+    let flags = dia.ElementView.prototype.confirmUpdate.call(this, ...args);
+    if (this.hasFlag(flags, OPEN_FLAG)) {
+      this.updateValveState();
+      flags = this.removeFlag(flags, OPEN_FLAG);
+    }
+    return flags;
+  },
+
+  updateValveState() {
+    const { model } = this;
+    const isOpen = model.get("open") === 1;
+
+    const [handwheelEl] = this.findBySelector("handwheel");
+    if (handwheelEl) {
+      handwheelEl.style.fill = isOpen ? "#666" : "#999";
+    }
+
+    const [stemEl] = this.findBySelector("stem");
+    if (stemEl) {
+      stemEl.style.fill = isOpen ? "#555" : "#888";
+    }
+  },
+});
+
 class LiquidTank extends dia.Element {
   defaults() {
     return {
@@ -691,7 +858,7 @@ class LiquidTank extends dia.Element {
   }
 }
 
-const LEVEL_FLAG = "LEVEl";
+const LEVEL_FLAG = "LEVEL";
 
 const PanelView = dia.ElementView.extend({
   presentationAttributes: dia.ElementView.addPresentationAttributes({
@@ -716,18 +883,22 @@ const PanelView = dia.ElementView.extend({
     const color = model.get("color") || "red";
     const [liquidEl] = this.findBySelector("liquid");
     const [windowEl] = this.findBySelector("frame");
-    const windowHeight = Number(windowEl.getAttribute("height"));
-    const height = Math.round((windowHeight * level) / 100);
-    liquidEl.animate(
-      {
-        height: [`${height}px`],
-        fill: [color],
-      },
-      {
-        fill: "forwards",
-        duration: 1000,
-      }
-    );
+
+    if (liquidEl && windowEl) {
+      const windowHeight = Number(windowEl.getAttribute("height"));
+      const height = Math.round((windowHeight * level) / 100);
+
+      liquidEl.animate(
+        {
+          height: [`${height}px`],
+          fill: [color],
+        },
+        {
+          fill: "forwards",
+          duration: 1000,
+        }
+      );
+    }
   },
 });
 
@@ -840,8 +1011,6 @@ class Panel extends dia.Element {
           strokeWidth: 1,
         },
         panelWindow: {
-          // turn the panel over so that we can grow the liquid from the bottom
-          // by increasing the height of the bar.
           transform: "translate(10, 10) rotate(180) translate(-40,-205)",
         },
         panelTicks: {
@@ -990,8 +1159,6 @@ const PipeView = dia.LinkView.extend({
     let { flowAnimation } = this;
     if (flowAnimation) return flowAnimation;
     const [liquidEl] = this.findBySelector("liquid");
-    // stroke-dashoffset = sum(stroke-dasharray) * n;
-    // 90 = 10 + 20 + 10 + 20 + 10 + 20
     const keyframes = { strokeDashoffset: [90, 0] };
     flowAnimation = liquidEl.animate(keyframes, {
       fill: "forwards",
@@ -1005,9 +1172,18 @@ const PipeView = dia.LinkView.extend({
   updateFlow() {
     const { model } = this;
     const flowRate = model.get("flow") || 0;
-    this.getFlowAnimation().playbackRate = flowRate;
-    const [liquidEl] = this.findBySelector("liquid");
-    liquidEl.style.stroke = flowRate === 0 ? "#ccc" : "";
+    const animation = this.getFlowAnimation();
+
+    if (flowRate === 0) {
+      animation.pause();
+      const [liquidEl] = this.findBySelector("liquid");
+      liquidEl.style.stroke = "#ccc";
+    } else {
+      animation.playbackRate = flowRate;
+      animation.play();
+      const [liquidEl] = this.findBySelector("liquid");
+      liquidEl.style.stroke = LIQUID_COLOR;
+    }
   },
 });
 
@@ -1090,6 +1266,7 @@ const namespace = {
   ControlValve,
   ControlValveView,
   HandValve,
+  HandValveView,
   Join,
 };
 
@@ -1144,18 +1321,18 @@ tank1.addTo(graph);
 panel1.addTo(graph);
 tank1.embed(panel1);
 
-// Tank 2
+// Tank 2 - A layout-una uyğun olaraq sağ yuxarıda
 
 const tank2 = new ConicTank({
-  position: { x: 820, y: 200 },
+  position: { x: 1350, y: 100 },
 });
 
 tank2.addTo(graph);
 
-// Pumps
+// Pumps - Mərkəzdə
 
 const pump1 = new Pump({
-  position: { x: 460, y: 250 },
+  position: { x: 690, y: 250 },
   attrs: {
     label: {
       text: "Pump 1",
@@ -1167,7 +1344,7 @@ pump1.addTo(graph);
 pump1.power = 1;
 
 const pump2 = new Pump({
-  position: { x: 460, y: 450 },
+  position: { x: 690, y: 450 },
   attrs: {
     label: {
       text: "Pump 2",
@@ -1178,11 +1355,11 @@ const pump2 = new Pump({
 pump2.addTo(graph);
 pump2.power = 0;
 
-// CTRL Valves
+// CTRL Valves - Tank 1-dən sonra
 
 const controlValve1 = new ControlValve({
-  position: { x: 300, y: 295 },
-  open: 1,
+  position: { x: 420, y: 295 },
+  open: 0.75,
   attrs: {
     label: {
       text: "CTRL Valve 1",
@@ -1192,17 +1369,17 @@ const controlValve1 = new ControlValve({
 
 controlValve1.addTo(graph);
 
-const controlValve2 = new ControlValve({
-  position: { x: 300, y: 495 },
-  open: 0.25,
+const controlValve3 = new ControlValve({
+  position: { x: 420, y: 495 },
+  open: 0.5,
   attrs: {
     label: {
-      text: "CTRL Valve 2",
+      text: "CTRL Valve 3",
     },
   },
 });
 
-controlValve2.addTo(graph);
+controlValve3.addTo(graph);
 
 // Zones
 
@@ -1216,7 +1393,7 @@ const zone1 = new Zone({
 });
 
 const zone2 = new Zone({
-  position: { x: 865, y: 600 },
+  position: { x: 1470, y: 600 },
   attrs: {
     label: {
       text: "Zone 2",
@@ -1228,55 +1405,53 @@ graph.addCells([zone1, zone2]);
 
 // Hand Valves
 
-const handValve1 = new HandValve({
-  position: { x: 875, y: 450 },
+const controlValve5 = new ControlValve({
+  position: { x: 1400, y: 350 },
   open: 1,
   angle: 270,
   attrs: {
     label: {
-      text: "Valve 1",
+      text: "CTRL Valve 5",
     },
   },
 });
 
-handValve1.addTo(graph);
+controlValve5.addTo(graph);
 
-const handValve2 = new HandValve({
-  position: { x: 650, y: 250 },
+const controlValve2 = new ControlValve({
+  position: { x: 980, y: 245 },
   open: 1,
-  angle: 0,
   attrs: {
     label: {
-      text: "Valve 2",
+      text: "CTRL Valve 2",
     },
   },
 });
 
-handValve2.addTo(graph);
+controlValve2.addTo(graph);
 
-const handValve3 = new HandValve({
-  position: { x: 650, y: 450 },
-  open: 1,
-  angle: 0,
+const controlValve4 = new ControlValve({
+  position: { x: 980, y: 445 },
+  open: 0,
   attrs: {
     label: {
-      text: "Valve 3",
+      text: "CTRL Valve 4",
     },
   },
 });
 
-handValve3.addTo(graph);
+controlValve4.addTo(graph);
 
 // Joins
 
 const join1 = new Join({
-  position: { x: 772, y: 460 },
+  position: { x: 1202, y: 460 },
 });
 
 join1.addTo(graph);
 
 const join2 = new Join({
-  position: { x: 810, y: 605 },
+  position: { x: 1340, y: 605 },
 });
 
 join2.addTo(graph);
@@ -1305,7 +1480,7 @@ const tank1Pipe2 = new Pipe({
     connectionPoint: { name: "anchor" },
   },
   target: {
-    id: controlValve2.id,
+    id: controlValve3.id,
     port: "left",
     anchor: { name: "left" },
     connectionPoint: { name: "anchor" },
@@ -1322,7 +1497,7 @@ const tank2Pipe1 = new Pipe({
     connectionPoint: { name: "anchor" },
   },
   target: {
-    id: handValve1.id,
+    id: controlValve5.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
     connectionPoint: { name: "anchor" },
@@ -1340,7 +1515,7 @@ ctrlValve1Pipe1.addTo(graph);
 
 const valve2Pipe1 = new Pipe({
   source: {
-    id: handValve2.id,
+    id: controlValve2.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
     connectionPoint: { name: "anchor" },
@@ -1356,7 +1531,7 @@ valve2Pipe1.addTo(graph);
 
 const valve1Pipe1 = new Pipe({
   source: {
-    id: handValve1.id,
+    id: controlValve5.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
     connectionPoint: { name: "anchor" },
@@ -1378,7 +1553,7 @@ const pump1Pipe1 = new Pipe({
     connectionPoint: { name: "anchor" },
   },
   target: {
-    id: handValve2.id,
+    id: controlValve2.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
     connectionPoint: { name: "anchor" },
@@ -1389,7 +1564,7 @@ pump1Pipe1.addTo(graph);
 
 const valve3Pipe1 = new Pipe({
   source: {
-    id: handValve3.id,
+    id: controlValve4.id,
     port: "right",
     anchor: { name: "right", args: { rotate: true } },
     connectionPoint: { name: "anchor" },
@@ -1411,7 +1586,7 @@ const pump2Pipe1 = new Pipe({
     connectionPoint: { name: "anchor" },
   },
   target: {
-    id: handValve3.id,
+    id: controlValve4.id,
     port: "left",
     anchor: { name: "left", args: { rotate: true } },
     connectionPoint: { name: "anchor" },
@@ -1421,7 +1596,7 @@ const pump2Pipe1 = new Pipe({
 pump2Pipe1.addTo(graph);
 
 const ctrlValve2Pipe1 = new Pipe({
-  source: { id: controlValve2.id, port: "right", anchor: { name: "right" } },
+  source: { id: controlValve3.id, port: "right", anchor: { name: "right" } },
   target: {
     id: pump2.id,
     port: "left",
@@ -1482,7 +1657,7 @@ join2Pipe1.addTo(graph);
 
 const maxPoints = 10;
 const tankChart = new shapes.chart.Plot({
-  position: { x: 50, y: 50 },
+  position: { x: 50, y: 40 },
   size: { width: 300, height: 150 },
   series: [
     {
@@ -1524,7 +1699,6 @@ const tankChart = new shapes.chart.Plot({
       end: { y: 20 },
     },
   ],
-  // Historically, the chart shapes are defined without camel-cased attributes
   attrs: {
     ".": {
       "font-family": "sans-serif",
@@ -1575,17 +1749,15 @@ const tankChartLink = new shapes.standard.Link({
 });
 
 tankChartLink.addTo(graph);
-// script.js dosyasında gauge1'in tanımını bulun:
 
 const gauge1 = new shapes.chart.Knob({
-  position: { x: 380, y: 100 },
+  position: { x: 450, y: 100 },
   size: { width: 120, height: 120 },
   min: 0,
   max: 10,
   step: 0.1,
   value: 1,
-  fill: PRESSURE_COLOR, // Bu, kadranın arka plan rengidir. TEXT_COLOR yaparsak görünmez olur.
-  // Historically, the chart shapes are defined without camel-cased attributes
+  fill: PRESSURE_COLOR,
   attrs: {
     root: {
       "font-family": "sans-serif",
@@ -1626,7 +1798,7 @@ gauge1Link.addTo(graph);
 const gauge2 = gauge1.clone();
 const gauge2Link = gauge1Link.clone();
 
-gauge2.position(380, 600);
+gauge2.position(600, 580);
 
 gauge2Link.source({ id: gauge2.id, anchor: { name: "bottom" } });
 gauge2Link.target({ id: ctrlValve2Pipe1.id });
@@ -1682,19 +1854,24 @@ const ToggleValveControl = dia.HighlighterView.extend({
     const { model } = cellView;
     const { el, childNodes } = this;
     const size = model.size();
-    const isOpen = model.get("open");
+    const isOpen = model.get("open") === 1;
     el.setAttribute(
       "transform",
       `translate(${size.width / 2 - 50}, ${size.height + 10})`
     );
-    childNodes.buttonOn.disabled = !isOpen;
-    childNodes.buttonOff.disabled = isOpen;
+    childNodes.buttonOn.disabled = isOpen;
+    childNodes.buttonOff.disabled = !isOpen;
     childNodes.label.textContent = model.attr("label/text");
   },
   onButtonClick: function (evt) {
     const { model } = this.cellView;
-    const isOpen = model.get("open");
-    model.set("open", !isOpen);
+    const target = evt.target;
+
+    if (target.classList.contains("jj-switch-on")) {
+      model.open = 1;
+    } else if (target.classList.contains("jj-switch-off")) {
+      model.open = 0;
+    }
   },
 });
 
@@ -1717,7 +1894,6 @@ const SliderValveControl = dia.HighlighterView.extend({
     const { model } = cellView;
     const size = model.size();
     if (!this.childNodes) {
-      // Render the slider only once to allow the user to drag it.
       this.renderChildren();
       this.childNodes.slider.value = model.get("open") * 100;
     }
@@ -1750,10 +1926,13 @@ addControls(paper);
 // Transform the paper so that the content fits the viewport
 paper.transformToFitContent({
   useModelGeometry: true,
-  padding: { top: 80, bottom: 10, horizontal: 50 },
+  padding: { top: 40, bottom: 40, left: 40, right: 40 },
   horizontalAlign: "middle",
-  verticalAlign: "top",
+  verticalAlign: "middle",
 });
+
+// Scale down slightly
+paper.scale(0.7);
 
 // Start rendering the content and highlighters
 paper.unfreeze();
@@ -1867,7 +2046,7 @@ let extraLiquid = 0;
 
 setInterval(function () {
   const tank1Level = tank1.level;
-  const liquidIn = g.random(0, 15);
+  const liquidIn = Math.random() * 15;
 
   let newLevel = tank1Level + liquidIn;
   if (newLevel >= 100) {
@@ -1893,8 +2072,9 @@ setInterval(function () {
   const ctrlValve1Open = controlValve1.get("open");
   const ctrlValve1Pipe1Flow = tank1Pipe1Flow * ctrlValve1Open;
   ctrlValve1Pipe1.set("flow", ctrlValve1Pipe1Flow);
+
   // CTRL Valve 2
-  const ctrlValve2Open = controlValve2.get("open");
+  const ctrlValve2Open = controlValve3.get("open");
   const ctrlValve2Pipe1Flow = tank1Pipe2Flow * ctrlValve2Open;
   ctrlValve2Pipe1.set("flow", ctrlValve2Pipe1Flow);
 
@@ -1908,31 +2088,31 @@ setInterval(function () {
   const pump2Pipe1Flow = ctrlValve2Pipe1Flow * (1 + 2 * pump2Power);
   pump2Pipe1.set("flow", pump2Pipe1Flow);
 
-  // Hand Valve 2
-  const handValve2Open = Number(handValve2.get("open"));
-  const handValve2Pipe1Flow = pump1Pipe1Flow * handValve2Open;
-  valve2Pipe1.set("flow", handValve2Pipe1Flow);
+  // Hand Valve 2 - AÇIK/KAPALI durumuna göre akışı kontrol et
+  const controlValve2Open = controlValve2.get("open");
+  const controlValve2Pipe1Flow = controlValve2Open === 1 ? pump1Pipe1Flow : 0;
+  valve2Pipe1.set("flow", controlValve2Pipe1Flow);
 
-  // Hand Valve 3
-  const handValve3Open = Number(handValve3.get("open"));
-  const handValve3Pipe1Flow = pump2Pipe1Flow * handValve3Open;
-  valve3Pipe1.set("flow", handValve3Pipe1Flow);
+  // Hand Valve 3 - AÇIK/KAPALI durumuna göre akışı kontrol et
+  const controlValve4Open = controlValve4.get("open");
+  const controlValve4Pipe1Flow = controlValve4Open === 1 ? pump2Pipe1Flow : 0;
+  valve3Pipe1.set("flow", controlValve4Pipe1Flow);
 
   // Join 1
-  const join1Pipe1Flow = handValve2Pipe1Flow + handValve3Pipe1Flow;
+  const join1Pipe1Flow = controlValve2Pipe1Flow + controlValve4Pipe1Flow;
   join1Pipe1.set("flow", join1Pipe1Flow);
 
   // Tank 2
   const tank2Pipe1Flow = 0.5; // constant flow
   tank2Pipe1.set("flow", tank2Pipe1Flow);
 
-  // Hand Valve 1
-  const handValve1Open = Number(handValve1.get("open"));
-  const handValve1Pipe1Flow = tank2Pipe1Flow * handValve1Open;
-  valve1Pipe1.set("flow", handValve1Pipe1Flow);
+  // Hand Valve 1 - AÇIK/KAPALI durumuna göre akışı kontrol et
+  const controlValve5Open = controlValve5.get("open");
+  const controlValve5Pipe1Flow = controlValve5Open === 1 ? tank2Pipe1Flow : 0;
+  valve1Pipe1.set("flow", controlValve5Pipe1Flow);
 
   // Join 2
-  const join2Pipe1Flow = join1Pipe1Flow + handValve1Pipe1Flow;
+  const join2Pipe1Flow = join1Pipe1Flow + controlValve5Pipe1Flow;
   join2Pipe1.set("flow", join2Pipe1Flow);
 
   // Tank1
@@ -1942,8 +2122,8 @@ setInterval(function () {
   // Gauge 1
   let pressure1 = ctrlValve1Pipe1Flow * 10;
   if (pressure1 > 0) {
-    pressure1 += Math.min(30, extraLiquid * Math.max(1.1 - handValve2Open));
-    if (handValve2Open === 0) {
+    pressure1 += Math.min(30, extraLiquid * Math.max(1.1 - controlValve2Open));
+    if (controlValve2Open === 0) {
       pressure1 += Math.max(0, tank1Level - 70) * 0.3;
     }
   }
@@ -1957,8 +2137,8 @@ setInterval(function () {
   // Gauge 2
   let pressure2 = ctrlValve2Pipe1Flow * 10;
   if (pressure2 > 0) {
-    pressure2 += Math.min(30, extraLiquid * Math.max(1.1 - handValve3Open));
-    if (handValve3Open === 0) {
+    pressure2 += Math.min(30, extraLiquid * Math.max(1.1 - controlValve4Open));
+    if (controlValve4Open === 0) {
       pressure2 += tank1Level * 0.3;
     }
   }
@@ -1969,3 +2149,134 @@ setInterval(function () {
     { valueFunction: util.interpolate.hexColor, duration: 1000 }
   );
 }, 1000);
+
+// Yeni əlavə: sidebar-dan aktiv vananı diagramdakı ControlValve modelinə map edən funksiya
+// script.js (Düzəldilmiş versiya)
+// Yeni əlavə: sidebar-dan aktiv vananı diagramdakı ControlValve modelinə map edən funksiya
+
+// Yeni əlavə: faiz (%) qəbul edir, uyğun ControlValve modelinin "open" sahəsini yeniləyir (0-1)
+// script.js (Bu, yeganə diagram yeniləmə funksiyası olmalıdır
+// Bu funksiya əsas index.html səhifəsindən (iframe-in valideynindən) çağırılacaq.
+// ... (əvvəlki kod)
+
+// Yeni əlavə: faiz (%) qəbul edir, uyğun ControlValve modelinin "open" sahəsini yeniləyir (0-1)
+// Bu funksiya əsas index.html səhifəsindən (iframe-in valideynindən) çağırılacaq.
+// New: expose a function that updates a valve's open percentage and supports options
+window.setDiagramValveOpen = function (percentage, activeValveName, opts = {}) {
+  const allValves = [
+    controlValve1,
+    controlValve2,
+    controlValve3,
+    controlValve4,
+    controlValve5,
+  ];
+  let targetValveModel = null;
+
+  // normalize percentage
+  const p = Math.max(0, Math.min(100, Number(percentage || 0)));
+  const normalized = p / 100;
+
+  // clear selection on all valves
+  allValves.forEach((valve) => {
+    valve.set("isSelected", false);
+    if (valve.get("type") === "HandValve") {
+      valve.open = valve.get("open");
+    }
+  });
+
+  // map name -> model
+  if (activeValveName === "CTRL Valve 1") {
+    targetValveModel = controlValve1;
+  } else if (activeValveName === "CTRL Valve 2") {
+    targetValveModel = controlValve2;
+  } else if (activeValveName === "CTRL Valve 3") {
+    targetValveModel = controlValve3;
+  } else if (activeValveName === "CTRL Valve 4") {
+    targetValveModel = controlValve4;
+  } else if (activeValveName === "CTRL Valve 5") {
+    targetValveModel = controlValve5;
+  }
+
+  if (!targetValveModel) return;
+
+  targetValveModel.set("isSelected", true);
+
+  // If we should avoid blinking/animated liquid, pause or cancel the view animation
+  try {
+    const view = paper.findViewByModel(targetValveModel);
+    if (opts.noBlink && view && view.liquidAnimation) {
+      try {
+        view.liquidAnimation.cancel && view.liquidAnimation.cancel();
+      } catch (e) {
+        try {
+          view.liquidAnimation.pause && view.liquidAnimation.pause();
+        } catch (e) {}
+      }
+      const [liquidEl] = view.findBySelector("liquid");
+      if (liquidEl) {
+        liquidEl.style.strokeDashoffset = "0";
+      }
+    }
+
+    // Set the model value which will update the view
+    if (targetValveModel.get("type") === "ControlValve") {
+      targetValveModel.set("open", normalized);
+    } else if (targetValveModel.get("type") === "HandValve") {
+      targetValveModel.open = targetValveModel.get("open");
+    }
+
+    // If we paused the animation but noBlink is false, try resuming
+    if (!opts.noBlink && view && view.liquidAnimation) {
+      try {
+        view.liquidAnimation.play && view.liquidAnimation.play();
+      } catch (e) {}
+    }
+  } catch (err) {
+    // fallback: just set the model
+    if (targetValveModel.get("type") === "ControlValve") {
+      targetValveModel.set("open", normalized);
+    }
+  }
+};
+
+// Backwards-compatible wrapper: original callDiagramSet signature
+window.callDiagramSet = function (percentage, activeValveName, opts = {}) {
+  window.setDiagramValveOpen(percentage, activeValveName, opts);
+};
+
+window.callDiagramSet(controlValve1.get("open") * 100, "CTRL Valve 1");
+
+// ====================================================================
+// Diagram-da ControlValve klik edildikdə sidebar-dakı elementi seç
+// ====================================================================
+paper.on("element:pointerclick", function (elementView) {
+  const model = elementView.model;
+
+  console.log("🖱️ Element klikləndi:", model.get("type")); // ✅ TEST
+
+  // Yalnız ControlValve tipli elementlər üçün
+  if (model.get("type") === "ControlValve") {
+    const valveName = model.attr("label/text"); // Məs: "CTRL Valve 1"
+    const currentOpen = model.get("open") * 100; // 0-1 → 0-100
+
+    console.log("✅ Valve seçildi:", valveName, currentOpen + "%"); // ✅ TEST
+
+    // Sidebar-dakı (parent window) elementi seç
+    try {
+      if (window.parent && window.parent !== window) {
+        console.log("📤 Parent window-a göndərilir..."); // ✅ TEST
+
+        if (typeof window.parent.selectValveFromDiagram === "function") {
+          window.parent.selectValveFromDiagram(valveName, currentOpen);
+          console.log("✅ Parent funksiya çağırıldı"); // ✅ TEST
+        } else {
+          console.error("❌ selectValveFromDiagram funksiyası tapılmadı");
+        }
+      } else {
+        console.error("❌ Parent window mövcud deyil");
+      }
+    } catch (err) {
+      console.error("❌ Parent window-a müraciət xətası:", err);
+    }
+  }
+});

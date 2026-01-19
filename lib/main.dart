@@ -79,7 +79,6 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Local HTML Example')),
         body: _error != null
             ? Center(
                 child: Padding(

@@ -1,328 +1,1100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCADA Kontrol Paneli</title>
 
-<head>
-    <meta charset="UTF-8">
+    <link
+      rel="stylesheet"
+      href="https://resources.jointjs.com/demos/rappid/build/package/rappid.css"
+    />
+    <link rel="stylesheet" type="text/css" href="styles.css" />
 
-    <meta charset="utf-8">
-    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <link
+      rel="stylesheet"
+      href="https://cpwebassets.codepen.io/assets/fullpage/fullpage-3f5d2eba435c38fad3be0c972eb70c6c30f714f251dc2d2c8e6968c30ce359f4.css"
+    />
 
-    <link rel="stylesheet"
-        href="https://cpwebassets.codepen.io/assets/fullpage/fullpage-3f5d2eba435c38fad3be0c972eb70c6c30f714f251dc2d2c8e6968c30ce359f4.css" />
-
-    <meta name="apple-mobile-web-app-title" content="CodePen">
+    <meta name="apple-mobile-web-app-title" content="CodePen" />
 
     <style>
-        html {
-            font-size: 15px;
+      /* Ümumi Stiller */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      @keyframes valve-pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .valve-icon-container.loading {
+        animation: valve-pulse 1s ease-in-out infinite;
+      }
+
+      body {
+        background-color: #434141;
+        color: #fff;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .header {
+        background-color: #2a2a2a;
+        padding: 15px 20px;
+        border-bottom: 1px solid #3a3a3a;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+
+      .main-container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      .sidebar {
+        width: 320px;
+        background-color: #2a2a2a;
+        border-right: 1px solid #3a3a3a;
+        padding: 20px;
+        overflow-y: auto;
+      }
+
+      .sidebar h2 {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+        color: #0ead69;
+        border-bottom: 1px solid #3a3a3a;
+        padding-bottom: 10px;
+      }
+
+      /* Axtarış inputu */
+      .sidebar .search-box {
+        margin-bottom: 12px;
+        position: relative;
+        display: flex;
+      }
+
+      /* İkon üçün yeni stil */
+      .sidebar .search-box::before {
+        content: "\2315";
+        position: absolute;
+        left: 10px;
+        top: 40%;
+        transform: translateY(calc(-50% + 2px));
+        color: #0ead69;
+        font-size: 1.4rem;
+        font-weight: bold;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .sidebar .search-box input[type="search"] {
+        flex: 1;
+        padding: 10px 12px 10px 40px;
+        border-radius: 6px;
+        border: 2px solid #0ead69;
+        background: #262626;
+        color: #fff;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .sidebar .search-box input[type="search"]:focus {
+        border-color: #0d8a57;
+        box-shadow: 0 0 5px rgba(14, 173, 105, 0.7);
+        outline: none;
+      }
+
+      .sidebar .search-box input::placeholder {
+        color: #8b8b8b;
+        font-style: italic;
+      }
+
+      .valve-list {
+        list-style-type: none;
+      }
+
+      .valve-item {
+        background-color: #3a3a3a;
+        border-radius: 6px;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        border-left: 4px solid #0ead69;
+      }
+
+      .valve-item:hover {
+        background-color: #4a4a4a;
+      }
+
+      .valve-item.active {
+        background-color: #0ead69;
+        color: #fff;
+      }
+
+      .valve-name {
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      .valve-status {
+        font-size: 0.85rem;
+        color: #ccc;
+      }
+
+      .content-area {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background-color: #434141;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      /* Diaqram */
+      .diagram-container {
+        width: 100%;
+        height: 75vh;
+        background-color: #3a3a3a;
+        border-radius: 8px;
+        border: none;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      }
+
+      #paper-container {
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Kontrol Paneli - ÜÇ HİSSƏLİ STRUKTUR */
+      .control-panel {
+        display: flex;
+        background-color: rgba(20, 20, 20, 0.95);
+        padding: 0;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 1100px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+        margin-top: 18px;
+        align-items: stretch;
+      }
+
+      /* Ümumi Hissə Stili */
+      .control-panel > div {
+        flex: 1;
+        padding: 18px;
+        border-right: 1px solid #333;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .control-panel > div:last-child {
+        border-right: none;
+      }
+      .section-title {
+        font-size: 1.2rem;
+        font-weight: 500;
+        margin-bottom: 10px;
+        color: #fff;
+      }
+
+      /* ================================================= */
+      /* HİSSƏ 1: Mövcud Vəziyyət */
+      /* ================================================= */
+      .big-status {
+        background: none;
+        color: white;
+        padding-top: 5px;
+        text-align: center;
+        min-height: 140px;
+      }
+
+      .valve-icon-container {
+        position: relative;
+        width: 180px;
+        height: 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        margin: 0 auto;
+      }
+
+      .valve-handle-bar {
+        position: relative;
+        width: 120px;
+        height: 14px;
+        background-color: #00bcd4;
+        border-radius: 20px;
+        z-index: 3;
+        top: 0;
+      }
+
+      .valve-handle-bar::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 30px;
+        background-color: #00bcd4;
+        border-radius: 50%;
+        z-index: 4;
+      }
+
+      .valve-stem {
+        width: 30px;
+        height: 30px;
+        background-color: #00bcd4;
+        z-index: 2;
+        position: relative;
+        top: -2px;
+      }
+
+      .valve-stem::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 15px;
+        background-color: #00bcd4;
+        border-radius: 4px 4px 0 0;
+        z-index: 1;
+      }
+
+      .valve-main-body {
+        width: 180px;
+        height: 75px;
+        background-color: #00bcd4;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+        position: relative;
+        top: -2px;
+      }
+
+      .valve-main-body::before {
+        content: "";
+        position: absolute;
+        left: -25px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 25px;
+        height: 45px;
+        background-color: #00bcd4;
+        border-radius: 8px 0 0 8px;
+      }
+
+      .valve-main-body::after {
+        content: "";
+        position: absolute;
+        right: -25px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 25px;
+        height: 45px;
+        background-color: #00bcd4;
+        border-radius: 0 8px 8px 0;
+      }
+      .valve-percent-display {
+        color: white;
+        font-weight: 700;
+        font-size: 34px;
+        width: 130px;
+        height: 50px;
+        z-index: 5;
+        background-color: #777373;
+        border-radius: 4px;
+      }
+      /* ================================================= */
+
+      /* HİSSƏ 2: İdarəetmə Paneli - Mərkəzləşdirilmiş */
+      .control-center {
+        padding-top: 5px;
+      }
+      .mode-row {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .mode-buttons {
+        display: flex;
+        gap: 10px;
+        font-size: 0.9em;
+        font-weight: 500;
+        color: #ddd;
+        align-items: center;
+        margin-top: 25px;
+      }
+
+      .mode-buttons span {
+        margin-right: 5px;
+        color: #fff;
+        font-weight: 400;
+      }
+
+      .mode-btn {
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        background: #333;
+        color: #fff;
+        font-weight: 500;
+      }
+      .mode-btn.active {
+        background: #0ead69;
+      }
+
+      .action-row {
+        width: 100%;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 15px;
+        justify-content: center;
+      }
+
+      /* Tam Aç / Tam Bağla Düymələri */
+      .action-btn {
+        padding: 8px 16px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        background: #0ead69;
+        color: #fff;
+        font-weight: 500;
+        min-width: 120px;
+      }
+      .action-btn.secondary {
+        background: #dc3545;
+      }
+
+      /* HİSSƏ 3: Sürüşdürmə Göstəricisi */
+      .control-right {
+        padding-top: 5px;
+      }
+
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 80%;
+        max-width: 380px;
+        margin-top: 25px;
+        align-self: center;
+      }
+
+      .control-right .slider-label-text {
+        font-size: 0.9em;
+        font-weight: 400;
+        color: #ddd;
+      }
+
+      .control-right .slider-wrapper {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      /* Slayder DİZAYNI */
+      .control-right .slider {
+        flex: 1;
+        height: 10px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: #444;
+        border-radius: 5px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .control-right .slider::-webkit-slider-runnable-track {
+        background: linear-gradient(
+          to right,
+          #ffc107 0%,
+          #ffc107 var(--slider-value, 75%),
+          #444 var(--slider-value, 75%),
+          #444 100%
+        );
+        height: 10px;
+      }
+
+      /* SLAYDER TUTACAĞI (THUMB) DİZAYNI */
+      .control-right .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 10px;
+        height: 10px;
+        background: #ccc;
+        border: 2px solid #555;
+        border-radius: 50%;
+        cursor: pointer;
+        margin-left: calc(-7px + (var(--thumb-value, 75) * 0.14px));
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.3) inset;
+      }
+
+      /* Firefox Slayder Tutacağı */
+      .control-right .slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        background: #ccc;
+        border: 2px solid #555;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.3) inset;
+      }
+
+      /* Firefox üçün sarı hissəni göstərir */
+      .control-right .slider::-moz-range-progress {
+        background-color: #ffc107;
+        height: 10px;
+      }
+
+      /* Faiz input və Təsdiqlə */
+      .input-apply-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 80%;
+        max-width: 380px;
+        margin-top: 10px;
+        align-self: center;
+        justify-content: space-between;
+      }
+      .percent-input-container {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        justify-content: flex-start;
+        flex-shrink: 0;
+      }
+      .percent-input-container label {
+        font-size: 0.9em;
+        font-weight: 400;
+        color: #ddd;
+      }
+      .percent-input-container input {
+        width: 50px;
+        padding: 6px;
+        border-radius: 4px;
+        border: 1px solid #3a3a3a;
+        background: #262626;
+        color: #fff;
+        text-align: right;
+        font-weight: 500;
+        -moz-appearance: textfield;
+      }
+      .percent-input-container input::-webkit-outer-spin-button,
+      .percent-input-container input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      .percent-label {
+        color: #fff;
+        font-size: 1.1em;
+      }
+
+      .control-right #applyCommand {
+        min-width: 90px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      /* ================================================= */
+
+      /* Media Queries */
+      @media (max-width: 980px) {
+        .control-panel {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .control-panel > div {
+          border-right: none;
+          border-bottom: 1px solid #333;
+        }
+        .control-right {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main-container {
+          flex-direction: column;
         }
 
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            min-height: 100%;
+        .sidebar {
+          width: 100%;
+          height: 200px;
+          border-right: none;
+          border-bottom: 1px solid #3a3a3a;
         }
 
-        body {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
+        .content-area {
+          height: auto;
         }
 
-        .referer-warning {
-            background: black;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
-            padding: 0.75em;
-            color: white;
-            text-align: center;
-            font-family: 'Lato', 'Lucida Grande', 'Lucida Sans Unicode', Tahoma, system-ui, Sans-Serif;
-            line-height: 1.2;
-            font-size: 1rem;
-            position: relative;
-            z-index: 2;
+        .diagram-container {
+          height: 50vh;
         }
-
-        .referer-warning span {
-            font-family: initial;
-        }
-
-        .referer-warning h1 {
-            font-size: 1.2rem;
-            margin: 0;
-        }
-
-        .referer-warning a {
-            color: #56bcf9;
-        }
-
-        /* Minimal styling for the valve controls panel */
-        #valve1-controls {
-            position: fixed;
-            left: 12px;
-            bottom: 12px;
-            z-index: 9999;
-            background: rgba(20, 20, 20, 0.9);
-            color: #fff;
-            padding: 10px 12px;
-            border-radius: 8px;
-            display: grid;
-            grid-auto-flow: row;
-            gap: 8px;
-            max-width: min(92vw, 420px);
-            font: 14px/1.3 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-        }
-
-        #valve1-controls .row {
-            display: grid;
-            grid-auto-flow: column;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 8px;
-            align-items: center;
-        }
-
-        #valve1-controls button {
-            padding: 6px 10px;
-            border: 1px solid #3a3a3a;
-            background: #2a2a2a;
-            color: #fff;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        #valve1-controls button:hover {
-            background: #3a3a3a;
-        }
-
-        #valve1-controls input[type="range"] {
-            width: 100%;
-        }
-
-        #valve1-controls .status {
-            opacity: 0.85;
-            font-size: 12px;
-        }
+      }
     </style>
-</head>
+  </head>
+  <body>
+    <div class="main-container">
+      <div class="sidebar">
+        <h2>Valve Siyahısı</h2>
 
-<body class="">
-
-    <!-- Valve 1 control panel -->
-    <div id="valve1-controls" role="group" aria-label="Valve 1 controls">
-        <strong>Valve 1</strong>
-        <div class="row">
-            <button id="v1-min" type="button" title="Set to minimum">Min</button>
-            <button id="v1-max" type="button" title="Set to maximum">Max</button>
-            <button id="v1-apply" type="button" title="Apply current percent">Apply</button>
+        <div class="search-box">
+          <input id="valveSearch" type="search" placeholder="Vana axtar..." />
         </div>
-        <div class="row" style="grid-template-columns: 1fr auto;">
-            <input id="v1-range" type="range" min="0" max="100" step="1" value="0" />
-            <span id="v1-percent" aria-live="polite">0%</span>
-        </div>
-        <div class="status" id="v1-status">Idle</div>
-    </div>
 
-    <div id="result-iframe-wrap" role="main">
-        <iframe id="result" srcdoc="<!DOCTYPE html>
-<html lang=&quot;en&quot; >
+        <ul class="valve-list">
+          <li
+            class="valve-item active"
+            data-valve="CTRL Valve 1"
+            data-open="75"
+          >
+            <div class="valve-name">CTRL Valve 1</div>
+            <div class="valve-status">
+              Açıq - <span class="percent">75%</span>
+            </div>
+          </li>
+          <li class="valve-item" data-valve="CTRL Valve 2" data-open="100">
+            <div class="valve-name">CTRL Valve 2</div>
+            <div class="valve-status">100%</div>
+          </li>
+          <li class="valve-item" data-valve="CTRL Valve 3" data-open="50">
+            <div class="valve-name">CTRL Valve 3</div>
+            <div class="valve-status">50%</div>
+          </li>
+          <li class="valve-item" data-valve="CTRL Valve 4" data-open="0">
+            <div class="valve-name">CTRL Valve 4</div>
+            <div class="valve-status">
+              Açıq - <span class="percent">Bağlı</span>
+            </div>
+          </li>
+          <li class="valve-item" data-valve="CTRL Valve 5" data-open="100">
+            <div class="valve-name">CTRL Valve 5</div>
+            <div class="valve-status">100%</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content-area">
+        <div class="diagram-container">
+          <div id="paper-container">
+            <div id="result-iframe-wrap" role="main">
+              <iframe
+                id="result"
+                srcdoc='<!DOCTYPE html>
+<html lang="en" >
 
 <head>
-  <meta charset=&quot;UTF-8&quot;>
+  <meta charset="UTF-8">
 
-  <link rel='stylesheet' href='https://resources.jointjs.com/demos/rappid/build/package/rappid.css'>
+  <link rel=&apos;stylesheet&apos; href=&apos;https://resources.jointjs.com/demos/rappid/build/package/rappid.css&apos;>
   
-    <link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot;>
+    <link rel="stylesheet" href="styles.css">
 
 </head>
 
-<body translate=&quot;no&quot;>
-  <div id=&quot;paper-container&quot;></div>
-<div id=&quot;toolbar-container&quot;></div>
+<body translate="no">
+  <div id="paper-container"></div>
+<div id="toolbar-container"></div>
 
-  <script src='https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js'></script>
-<script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js'></script>
-<script src='https://cdnjs.cloudflare.com/ajax/libs/backbone.js/1.4.0/backbone-min.js'></script>
-<script src='https://resources.jointjs.com/demos/rappid/build/package/rappid.js'></script>
+  <script src=&apos;https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js&apos;></script>
+<script src=&apos;https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js&apos;></script>
+<script src=&apos;https://cdnjs.cloudflare.com/ajax/libs/backbone.js/1.4.0/backbone-min.js&apos;></script>
+<script src=&apos;https://resources.jointjs.com/demos/rappid/build/package/rappid.js&apos;></script>
 
- <script src=&quot;script.js&quot;></script>
+ <script src="script.js"></script>
   
 </body>
 
 </html>
-" sandbox="allow-downloads allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
-            allow="accelerometer *; bluetooth *; camera *; clipboard-read *; clipboard-write *; display-capture *; encrypted-media *; geolocation *; gyroscope *; language-detector *; language-model *; microphone *; midi *; rewriter *; serial *; summarizer *; translator *; web-share *; writer *; xr-spatial-tracking *"
-            allowTransparency="true" allowpaymentrequest="true" allowfullscreen="true" class="result-iframe">
-        </iframe>
+'
+                sandbox="allow-downloads allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
+                allow="accelerometer *; bluetooth *; camera *; clipboard-read *; clipboard-write *; display-capture *; encrypted-media *; geolocation *; gyroscope *; language-detector *; language-model *; microphone *; midi *; rewriter *; serial *; summarizer *; translator *; web-share *; writer *; xr-spatial-tracking *"
+                allowTransparency="true"
+                allowpaymentrequest="true"
+                allowfullscreen="true"
+                class="result-iframe"
+              >
+              </iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-panel" id="mainControlPanel">
+          <div class="big-status" id="bigStatus">
+            <div class="section-title">Mövcud Vəziyyət</div>
+
+            <div class="valve-icon-container">
+              <div class="valve-handle-bar"></div>
+              <div class="valve-stem"></div>
+              <div class="valve-main-body">
+                <div class="valve-percent-display" id="bigPercent">75 %</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-center">
+            <div class="section-title">İdarəetmə Paneli</div>
+
+            <div class="mode-row">
+              <div class="mode-buttons">
+                <span style="font-weight: 500">Rejim:</span>
+                <button id="manualBtn" class="mode-btn active">Əl ilə</button>
+                <button id="autoBtn" class="mode-btn">Avtomatik</button>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button
+                id="openAllBtn"
+                class="action-btn"
+                style="background-color: #0ead69"
+              >
+                Valvi Tam Aç
+              </button>
+              <button
+                id="closeAllBtn"
+                class="action-btn secondary"
+                style="background-color: #dc3545"
+              >
+                Valvi Tam Bağla
+              </button>
+            </div>
+          </div>
+
+          <div class="control-right">
+            <div class="section-title">Sürüşdürmə Göstəricisi</div>
+
+            <div class="slider-row">
+              <div class="slider-wrapper">
+                <input
+                  id="mainSlider"
+                  class="slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="75"
+                  style="--slider-value: 75%; --thumb-value: 75"
+                />
+              </div>
+              <span
+                id="sliderValueDisplay"
+                style="font-size: 1.1em; font-weight: 600"
+                >75 %</span
+              >
+            </div>
+
+            <div class="input-apply-row">
+              <div class="percent-input-container">
+                <label for="sliderValueInput">Ölçüləri əl et</label>
+                <input
+                  id="sliderValueInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="75"
+                />
+                <span class="percent-label">%</span>
+              </div>
+              <button id="applyCommand" class="action-btn">Təsdiqlə</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/backbone.js/1.4.0/backbone-min.js"></script>
+    <script src="https://resources.jointjs.com/demos/rappid/build/package/rappid.js"></script>
+
     <script>
-        // -------- Valve 1 controls <-> SCADA sync + API calls --------
-        (function () {
-            const iframe = document.getElementById('result');
-            const ui = {
-                range: document.getElementById('v1-range'),
-                percent: document.getElementById('v1-percent'),
-                minBtn: document.getElementById('v1-min'),
-                maxBtn: document.getElementById('v1-max'),
-                applyBtn: document.getElementById('v1-apply'),
-                status: document.getElementById('v1-status'),
-            };
+      // DOM elementlərini seçirik
+      const valveSearch = document.getElementById("valveSearch");
+      const mainSlider = document.getElementById("mainSlider");
+      const sliderValueInput = document.getElementById("sliderValueInput");
+      const sliderValueDisplay = document.getElementById("sliderValueDisplay");
+      const applyButton = document.getElementById("applyCommand");
+      const valveItems = Array.from(document.querySelectorAll(".valve-item"));
+      const bigPercent = document.getElementById("bigPercent");
+      const openAllBtn = document.getElementById("openAllBtn");
+      const closeAllBtn = document.getElementById("closeAllBtn");
+      const manualBtn = document.getElementById("manualBtn");
+      const autoBtn = document.getElementById("autoBtn");
 
-            // TODO: Set to your real API endpoint.
-            const API_ENDPOINT = '/api/valves/1/position'; // expects POST { percent: number }
+      // iframe reference
+      const resultIframe = document.getElementById("result");
 
-            let innerSlider = null; // The seekbar below Valve 1 inside the SCADA iframe
-            let syncing = false;    // Prevent feedback loops
+      // YENİLƏNMİŞ FUNKSİYA: iframe daxilindəki diaqram funksiyasını çağırır
+      function callDiagramSet(percent, valveName, opts) {
+        try {
+          const cw = resultIframe && resultIframe.contentWindow;
+          if (cw && typeof cw.setDiagramValveOpen === "function") {
+            // pass valveName and options so iframe can decide how to render
+            cw.setDiagramValveOpen(percent, valveName, opts || {});
+          }
+        } catch (err) {
+          console.warn("iframe içində diaqram funksiyası çağırılmadı:", err);
+        }
+      }
 
-            function setStatus(msg) {
-                ui.status.textContent = msg;
+      function updateValveDisplay(percentage) {
+        bigPercent.textContent = percentage + " %";
+      }
+
+      function updateSliderStyle(value) {
+        mainSlider.style.setProperty("--slider-value", value + "%");
+        sliderValueDisplay.textContent = value + "%";
+      }
+
+      function updateThumbCompensation(value) {
+        mainSlider.style.setProperty("--thumb-value", value);
+      }
+
+      // Socket.IO client for real-time status updates
+      let socket = null;
+      let isCommandRunning = false;
+
+      function startSocketIO() {
+        if (socket && socket.connected) return;
+
+        if (typeof io === "undefined") {
+          const s = document.createElement("script");
+          s.src = "https://cdn.socket.io/4.6.1/socket.io.min.js";
+          s.onload = () => {
+            socket = io("http://localhost:3000");
+            bindSocket();
+          };
+          s.onerror = () => console.warn("Failed to load socket.io client");
+          document.head.appendChild(s);
+        } else {
+          socket = io("http://localhost:3000");
+          bindSocket();
+        }
+      }
+
+      function stopSocketIO() {
+        if (socket) {
+          try {
+            socket.disconnect();
+          } catch (e) {}
+          socket = null;
+        }
+      }
+
+      function bindSocket() {
+        if (!socket) return;
+
+        socket.off("status");
+        socket.on("status", (payload) => {
+          try {
+            const perc =
+              typeof payload.percentage === "number"
+                ? payload.percentage
+                : Number(payload.percentage);
+            const runState = payload.runState;
+            const p = Math.round(Math.max(0, Math.min(100, perc || 0)));
+
+            // Update UI: always update big display and sidebar.
+            // If user is running a command, we only update big display/sidebar/diagram;
+            // otherwise update the slider visuals too.
+            updateValveDisplay(p);
+            if (!isCommandRunning) {
+              mainSlider.value = p;
+              sliderValueInput.value = p;
+              updateSliderStyle(p);
+              updateThumbCompensation(p);
             }
 
-            function fmtPercent(v) {
-                return `${Math.round(Number(v) || 0)}%`;
+            const active = document.querySelector(".valve-item.active");
+            if (active) {
+              active.dataset.open = p;
+              const statusText =
+                p == 0 ? "Bağlı" : `Açıq - <span class="percent">${p}%</span>`;
+              active.querySelector(".valve-status").innerHTML = statusText;
             }
 
-            function updatePercentLabel(fromValue) {
-                ui.percent.textContent = fmtPercent(fromValue ?? ui.range.value);
+            try {
+              const activeValveName =
+                document.querySelector(".valve-item.active")?.dataset.valve;
+              // When command is running, request noBlink on diagram updates
+              callDiagramSet(p, activeValveName, {
+                noBlink: Boolean(isCommandRunning),
+              });
+            } catch (err) {
+              console.warn("callDiagramSet error:", err);
             }
 
-            function getInnerDoc() {
-                try {
-                    return iframe?.contentWindow?.document || iframe?.contentDocument || null;
-                } catch (_) {
-                    return null;
-                }
+            if (runState === false || runState === 0) {
+              // Operation finished
+              isCommandRunning = false;
+              const valveIcon = document.querySelector(".valve-icon-container");
+              if (valveIcon) valveIcon.classList.remove("loading");
+              if (applyButton) applyButton.disabled = false;
+              if (openAllBtn) openAllBtn.disabled = false;
+              if (closeAllBtn) closeAllBtn.disabled = false;
+              if (mainSlider) mainSlider.disabled = false;
+              if (sliderValueInput) sliderValueInput.disabled = false;
             }
+          } catch (err) {
+            console.warn("Invalid status payload:", err);
+          }
+        });
 
-            // Heuristic lookup for the existing "Valve 1" slider inside the SCADA DOM.
-            function findValve1Slider() {
-                const doc = getInnerDoc();
-                if (!doc) return null;
+        socket.on("connect_error", (err) => {
+          console.warn("Socket connect_error:", err);
+        });
+      }
 
-                // Common candidates: inputs with type=range possibly annotated for valve 1
-                const candidates = Array.from(doc.querySelectorAll('input[type="range"]'));
+      // Aktiv elementdən ilkin dəyərləri təyin edir
+      function initFromActive() {
+        if (
+          !document.querySelector(".valve-item.active") &&
+          valveItems.length > 0
+        ) {
+          valveItems[0].classList.add("active");
+        }
 
-                // Try to prioritize elements that look like "Valve 1"
-                const prioritized = candidates.find(el => {
-                    const id = (el.id || '').toLowerCase();
-                    const name = (el.name || '').toLowerCase();
-                    const aria = (el.getAttribute('aria-label') || '').toLowerCase();
-                    const dvals = Object.values(el.dataset || {}).join(' ').toLowerCase();
-                    if (id.includes('valve') && id.includes('1')) return true;
-                    if (name.includes('valve') && name.includes('1')) return true;
-                    if (aria.includes('valve') && aria.includes('1')) return true;
-                    if (dvals.includes('valve') && dvals.includes('1')) return true;
+        const active = document.querySelector(".valve-item.active");
+        const initialV = active ? Number(active.dataset.open || 0) : 0;
+        mainSlider.value = initialV;
+        sliderValueInput.value = initialV;
+        updateSliderStyle(initialV);
+        updateThumbCompensation(initialV);
+        callDiagramSet(initialV);
+        updateValveDisplay(initialV);
+      }
 
-                    // Fallback: label proximity
-                    const root = el.closest('*');
-                    const text = (root?.textContent || '').toLowerCase();
-                    return text.includes('valve') && text.includes('1');
-                });
+      // Diagram → parent çağırışı
+      window.selectValveFromDiagram = function (valveName, openPercentage) {
+        const targetValve = valveItems.find(
+          (item) => item.dataset.valve === valveName
+        );
+        if (!targetValve) return;
+        valveItems.forEach((i) => i.classList.remove("active"));
+        targetValve.classList.add("active");
+        const v = Math.round(openPercentage);
+        mainSlider.value = v;
+        sliderValueInput.value = v;
+        updateSliderStyle(v);
+        updateThumbCompensation(v);
+        updateValveDisplay(v);
+        targetValve.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
 
-                return prioritized || candidates[0] || null;
+      // Vana seçimi (sidebar click)
+      valveItems.forEach((item) => {
+        item.addEventListener("click", function () {
+          valveItems.forEach((i) => i.classList.remove("active"));
+          this.classList.add("active");
+
+          const v = Number(this.dataset.open || 0);
+          const activeValveName = this.dataset.valve;
+
+          mainSlider.value = v;
+          sliderValueInput.value = v;
+          updateSliderStyle(v);
+          updateThumbCompensation(v);
+
+          // update diagram for the selected valve
+          callDiagramSet(v, activeValveName, { noBlink: true });
+
+          updateValveDisplay(v);
+        });
+      });
+
+      // Vana axtarışı
+      valveSearch.addEventListener("input", function () {
+        const q = this.value.trim().toLowerCase();
+        valveItems.forEach((li) => {
+          const name = li.dataset.valve.toLowerCase();
+          li.style.display = name.includes(q) ? "" : "none";
+        });
+      });
+
+      // Slider hadisələri
+      mainSlider.addEventListener("input", function () {
+        // If a command is running, ignore manual slider movement (server drives value)
+        if (isCommandRunning) {
+          // revert slider to last known server value (no-op if already set by socket)
+          return;
+        }
+        const v = Number(this.value);
+        sliderValueInput.value = v;
+        updateSliderStyle(v);
+        updateThumbCompensation(v);
+      });
+
+      sliderValueInput.addEventListener("input", function () {
+        if (isCommandRunning) return;
+        let v = Number(this.value);
+        if (v < 0) v = 0;
+        if (v > 100) v = 100;
+        this.value = v;
+        mainSlider.value = v;
+        updateSliderStyle(v);
+        updateThumbCompensation(v);
+        const activeValveName =
+          document.querySelector(".valve-item.active")?.dataset.valve;
+        //callDiagramSet(v, activeValveName, { noBlink: false });
+      });
+
+      // API çağırışı
+      async function sendCommandToApi(percentage) {
+        if (percentage + " %" == bigPercent.textContent) return;
+
+        const valveIcon = document.querySelector(".valve-icon-container");
+        if (valveIcon) valveIcon.classList.add("loading");
+
+        if (applyButton) applyButton.disabled = true;
+        if (openAllBtn) openAllBtn.disabled = true;
+        if (closeAllBtn) closeAllBtn.disabled = true;
+        // mark command running and disable manual slider edits so server drives the value
+        isCommandRunning = true;
+        if (mainSlider) mainSlider.disabled = true;
+        if (sliderValueInput) sliderValueInput.disabled = true;
+
+        try {
+          startSocketIO();
+        } catch (e) {
+          console.warn("startSocketIO error:", e);
+        }
+
+        try {
+          const response = await fetch(
+            "http://localhost:3000/api/executeCommand",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ percentage }),
             }
+          );
 
-            function attachInnerListeners() {
-                if (!innerSlider) return;
-                innerSlider.addEventListener('input', () => {
-                    if (syncing) return;
-                    syncing = true;
-                    ui.range.value = innerSlider.value;
-                    updatePercentLabel(innerSlider.value);
-                    syncing = false;
-                }, { passive: true });
-            }
+          let resp = {};
+          try {
+            resp = await response.json();
+          } catch (e) {}
 
-            function syncToInner(value) {
-                if (!innerSlider) return;
-                try {
-                    syncing = true;
-                    innerSlider.value = String(value);
-                    // Fire events that the SCADA code may be listening to
-                    innerSlider.dispatchEvent(new Event('input', { bubbles: true }));
-                    innerSlider.dispatchEvent(new Event('change', { bubbles: true }));
-                } finally {
-                    syncing = false;
-                }
-            }
+          if (!(response.ok || resp.ok)) {
+            console.warn("API returned non-ok response:", response.status);
+          }
+        } catch (err) {
+          console.error("API xətası:", err);
+        }
+        // UI will be updated by socket status events; keep socket open until server signals completion
+      }
 
-            async function sendPercent(percent) {
-                setStatus('Sending...');
-                try {
-                    const res = await fetch(API_ENDPOINT, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ percent: Number(percent) })
-                    });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    setStatus('Applied');
-                } catch (err) {
-                    console.error(err);
-                    setStatus('Failed to apply');
-                }
-            }
+      // Apply button
+      applyButton.addEventListener("click", function () {
+        const v = Number(sliderValueInput.value);
+        sendCommandToApi(v);
+      });
 
-            // Wire up UI
-            ui.range.addEventListener('input', () => {
-                updatePercentLabel();
-                syncToInner(ui.range.value);
-            });
+      // Iframe load: send initial state
+      if (resultIframe) {
+        resultIframe.addEventListener("load", function () {
+          const activeValve = document.querySelector(".valve-item.active");
+          if (activeValve) {
+            const v = Number(activeValve.dataset.open || 0);
+            const valveName = activeValve.dataset.valve;
+            callDiagramSet(v, valveName, { noBlink: true });
+          }
+        });
+      }
 
-            ui.applyBtn.addEventListener('click', () => {
-                sendPercent(ui.range.value);
-            });
+      // Open/Close buttons
+      openAllBtn &&
+        openAllBtn.addEventListener("click", () => {
+          const v = 100;
+          mainSlider.value = v;
+          sliderValueInput.value = v;
+          updateSliderStyle(v);
+          updateThumbCompensation(v);
+          sendCommandToApi(v);
+        });
 
-            ui.minBtn.addEventListener('click', () => {
-                ui.range.value = 0;
-                updatePercentLabel(0);
-                syncToInner(0);
-                sendPercent(0);
-            });
+      closeAllBtn &&
+        closeAllBtn.addEventListener("click", () => {
+          const v = 0;
+          mainSlider.value = v;
+          sliderValueInput.value = v;
+          updateSliderStyle(v);
+          updateThumbCompensation(v);
+          sendCommandToApi(v);
+        });
 
-            ui.maxBtn.addEventListener('click', () => {
-                ui.range.value = 100;
-                updatePercentLabel(100);
-                syncToInner(100);
-                sendPercent(100);
-            });
+      // Mode buttons
+      manualBtn &&
+        manualBtn.addEventListener("click", () => {
+          manualBtn.classList.add("active");
+          autoBtn.classList.remove("active");
+        });
+      autoBtn &&
+        autoBtn.addEventListener("click", () => {
+          autoBtn.classList.add("active");
+          manualBtn.classList.remove("active");
+        });
 
-            // Find and bind to the inner slider once the iframe is ready
-            function tryBindInner() {
-                innerSlider = findValve1Slider();
-                if (innerSlider) {
-                    // Initialize our UI from inner value
-                    ui.range.value = innerSlider.value || 0;
-                    updatePercentLabel(ui.range.value);
-                    attachInnerListeners();
-                    setStatus('Linked to SCADA slider');
-                    return true;
-                }
-                return false;
-            }
+      // Init
+      initFromActive();
+      // Ensure Socket.IO connects on page load to receive live updates
+      try {
+        startSocketIO();
+      } catch (e) {
+        console.warn("Failed to start Socket.IO on init:", e);
+      }
 
-            function onIFrameReady() {
-                // Try immediately, then a few retries in case SCADA renders async
-                if (tryBindInner()) return;
-                let attempts = 15;
-                const timer = setInterval(() => {
-                    if (tryBindInner() || --attempts <= 0) {
-                        clearInterval(timer);
-                        if (!innerSlider) setStatus('Slider not found. Adjust findValve1Slider().');
-                    }
-                }, 400);
-            }
-
-            if (iframe) {
-                iframe.addEventListener('load', onIFrameReady);
-                // If already loaded (e.g., cached), try anyway
-                if (iframe.contentDocument?.readyState === 'complete') {
-                    onIFrameReady();
-                }
-            }
-
-            updatePercentLabel();
-        })();
+      // Demo helper
+      function selectAndUpdateValve(valveName, newPercentage) {
+        const targetValve = valveItems.find(
+          (item) => item.dataset.valve === valveName
+        );
+        if (!targetValve) return;
+        valveItems.forEach((i) => i.classList.remove("active"));
+        targetValve.classList.add("active");
+        const v = Number(newPercentage);
+        mainSlider.value = v;
+        sliderValueInput.value = v;
+        updateSliderStyle(v);
+        updateThumbCompensation(v);
+        callDiagramSet(v);
+        updateValveDisplay(v);
+        console.log(`[Demo] Vana "${valveName}" ${v}% olaraq yeniləndi.`);
+      }
     </script>
-</body>
-
+  </body>
 </html>
