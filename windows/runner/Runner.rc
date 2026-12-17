@@ -52,7 +52,7 @@ END
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
+IDI_APP_ICON            ICON                    "resources\\valvecontrol.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "my_webview_app" "\0"
+            VALUE "CompanyName", "ValveControl" "\0"
+            VALUE "FileDescription", "ValveControl" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "my_webview_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "my_webview_app.exe" "\0"
-            VALUE "ProductName", "my_webview_app" "\0"
+            VALUE "InternalName", "ValveControl" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026" "\0"
+            VALUE "OriginalFilename", "ValveControl.exe" "\0"
+            VALUE "ProductName", "ValveControl" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -1,0 +1,68 @@
+// ============================================================================
+//  Giriş/çıxışa ünvanla müraciət
+//  Ünvanlar DB_Config-dən gəlir, ona görə yeni zavod üçün proqram dəyişmir.
+// ============================================================================
+
+FUNCTION "FC_ReadDI" : Bool
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_INPUT
+      Addr : UInt;          // bayt * 8 + bit
+      IfNotWired : Bool;    // siqnal qoşulmayıbsa qaytarılan dəyər
+   END_VAR
+BEGIN
+   IF #Addr = 65535 THEN
+      #FC_ReadDI := #IfNotWired;
+   ELSE
+      #FC_ReadDI := PEEK_BOOL(area := 16#81, dbNumber := 0,
+                              byteOffset := UINT_TO_DINT(#Addr / 8),
+                              bitOffset := UINT_TO_INT(#Addr MOD 8));
+   END_IF;
+END_FUNCTION
+
+FUNCTION "FC_WriteDO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_INPUT
+      Addr : UInt;
+      Value : Bool;
+   END_VAR
+BEGIN
+   IF #Addr <> 65535 THEN
+      POKE_BOOL(area := 16#82, dbNumber := 0,
+                byteOffset := UINT_TO_DINT(#Addr / 8),
+                bitOffset := UINT_TO_INT(#Addr MOD 8),
+                value := #Value);
+   END_IF;
+END_FUNCTION
+
+// 4-20 mA siqnalı 0..1000 arasına çevirir. Naqil qırılanda Valid = FALSE.
+FUNCTION "FC_ReadAnalog" : UInt
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_INPUT
+      Addr : UInt;
+   END_VAR
+   VAR_OUTPUT
+      Valid : Bool;
+      Raw : Int;
+   END_VAR
+   VAR CONSTANT
+      FULL_SCALE : DInt := 27648;    // 20 mA
+      OVER_RANGE : Int := 32511;     // bundan yuxarı: naqil qırılıb / daşma
+      UNDER_RANGE : Int := -4864;    // bundan aşağı: siqnal yoxdur
+   END_VAR
+BEGIN
+   #Valid := FALSE;
+   #Raw := 0;
+   #FC_ReadAnalog := 0;
+   IF #Addr <> 65535 THEN
+      #Raw := WORD_TO_INT(PEEK_WORD(area := 16#81, dbNumber := 0,
+                                    byteOffset := UINT_TO_DINT(#Addr)));
+      #Valid := (#Raw <= #OVER_RANGE) AND (#Raw >= #UNDER_RANGE);
+      IF #Valid THEN
+         #FC_ReadAnalog := DINT_TO_UINT(
+            LIMIT(MN := 0, IN := (INT_TO_DINT(#Raw) * 1000 + #FULL_SCALE / 2) / #FULL_SCALE, MX := 1000));
+      END_IF;
+   END_IF;
+END_FUNCTION

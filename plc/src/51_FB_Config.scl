@@ -1,0 +1,120 @@
+// ============================================================================
+//  FB_Config - avadanlıq siyahısını serverdən qəbul edir
+//
+//  Server siyahını HR[3000..4455] sahəsinə yazır, sonra HR[24]-də nömrəni dəyişir.
+//  PLC yoxlama cəmini hesablayır və YALNIZ heç nə hərəkət etmirsə qəbul edir.
+//  Beləliklə yeni klapan əlavə etmək üçün PLC proqramı dəyişdirilmir.
+// ============================================================================
+
+FUNCTION_BLOCK "FB_Config"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR
+      Started : Bool;
+      LastSeq : UInt;
+   END_VAR
+   VAR_TEMP
+      seq : UInt;
+      i : Int;
+      b : Int;
+      result : UInt;
+      sum : UDInt;
+   END_VAR
+   VAR CONSTANT
+      OK : UInt := 1;
+      BUSY : UInt := 2;          // nəsə hərəkət edir və ya işləyir
+      BAD_COUNT : UInt := 3;     // say həddən artıqdır
+      BAD_SUM : UInt := 4;       // yoxlama cəmi uyğun gəlmir
+   END_VAR
+
+BEGIN
+   #seq := WORD_TO_UINT("DB_Modbus".HR[24]);
+   IF NOT #Started THEN
+      #LastSeq := #seq;
+      #Started := TRUE;
+   END_IF;
+
+   IF #seq <> #LastSeq THEN
+      #LastSeq := #seq;
+      #result := #OK;
+
+      IF WORD_TO_UINT("DB_Modbus".HR[26]) > 64 OR WORD_TO_UINT("DB_Modbus".HR[27]) > 32
+         OR WORD_TO_UINT("DB_Modbus".HR[28]) > 64
+      THEN
+         #result := #BAD_COUNT;
+      END_IF;
+
+      IF #result = #OK THEN
+         #sum := 0;
+         FOR #i := 3000 TO 4455 DO
+            #sum := #sum + WORD_TO_UDINT("DB_Modbus".HR[#i]);
+         END_FOR;
+         IF #sum MOD 65536 <> WORD_TO_UDINT("DB_Modbus".HR[29]) THEN
+            #result := #BAD_SUM;
+         END_IF;
+      END_IF;
+
+      IF #result = #OK THEN
+         FOR #i := 1 TO 64 DO
+            IF "DB_Plant".ValveSts[#i].Bits.%X2 OR "DB_Plant".ValveSts[#i].Bits.%X3 THEN
+               #result := #BUSY;
+            END_IF;
+         END_FOR;
+         FOR #i := 1 TO 32 DO
+            IF "DB_Plant".PumpSts[#i].Bits.%X0 OR "DB_Plant".PumpSts[#i].Bits.%X1 THEN
+               #result := #BUSY;
+            END_IF;
+         END_FOR;
+      END_IF;
+
+      IF #result = #OK THEN
+         REGION Siyahının köçürülməsi
+            FOR #i := 1 TO 64 DO
+               #b := 3000 + (#i - 1) * 12;
+               "DB_Config".Valve[#i].Kind := WORD_TO_UINT("DB_Modbus".HR[#b]);
+               "DB_Config".Valve[#i].DiOpen := WORD_TO_UINT("DB_Modbus".HR[#b + 1]);
+               "DB_Config".Valve[#i].DiClosed := WORD_TO_UINT("DB_Modbus".HR[#b + 2]);
+               "DB_Config".Valve[#i].DiHealthy := WORD_TO_UINT("DB_Modbus".HR[#b + 3]);
+               "DB_Config".Valve[#i].DiRemote := WORD_TO_UINT("DB_Modbus".HR[#b + 4]);
+               "DB_Config".Valve[#i].DoOpen := WORD_TO_UINT("DB_Modbus".HR[#b + 5]);
+               "DB_Config".Valve[#i].DoClose := WORD_TO_UINT("DB_Modbus".HR[#b + 6]);
+               "DB_Config".Valve[#i].AiPosition := WORD_TO_UINT("DB_Modbus".HR[#b + 7]);
+               "DB_Config".Valve[#i].TravelTime := WORD_TO_UINT("DB_Modbus".HR[#b + 8]);
+               "DB_Config".Valve[#i].FailSafe := WORD_TO_UINT("DB_Modbus".HR[#b + 9]);
+               "DB_Config".Valve[#i].Deadband := WORD_TO_UINT("DB_Modbus".HR[#b + 10]);
+            END_FOR;
+            FOR #i := 1 TO 32 DO
+               #b := 3800 + (#i - 1) * 12;
+               "DB_Config".Pump[#i].Kind := WORD_TO_UINT("DB_Modbus".HR[#b]);
+               "DB_Config".Pump[#i].DiRunning := WORD_TO_UINT("DB_Modbus".HR[#b + 1]);
+               "DB_Config".Pump[#i].DiHealthy := WORD_TO_UINT("DB_Modbus".HR[#b + 2]);
+               "DB_Config".Pump[#i].DiRemote := WORD_TO_UINT("DB_Modbus".HR[#b + 3]);
+               "DB_Config".Pump[#i].DoRun := WORD_TO_UINT("DB_Modbus".HR[#b + 4]);
+               "DB_Config".Pump[#i].AqSpeed := WORD_TO_UINT("DB_Modbus".HR[#b + 5]);
+               "DB_Config".Pump[#i].AiSpeed := WORD_TO_UINT("DB_Modbus".HR[#b + 6]);
+               "DB_Config".Pump[#i].FeedbackTime := WORD_TO_UINT("DB_Modbus".HR[#b + 7]);
+               "DB_Config".Pump[#i].FailSafe := WORD_TO_UINT("DB_Modbus".HR[#b + 8]);
+               "DB_Config".Pump[#i].PermitValve := WORD_TO_UINT("DB_Modbus".HR[#b + 9]);
+            END_FOR;
+            FOR #i := 1 TO 64 DO
+               #b := 4200 + (#i - 1) * 4;
+               "DB_Config".Sensor[#i].Kind := WORD_TO_UINT("DB_Modbus".HR[#b]);
+               "DB_Config".Sensor[#i].AiValue := WORD_TO_UINT("DB_Modbus".HR[#b + 1]);
+            END_FOR;
+            "DB_Config".ValveCount := WORD_TO_UINT("DB_Modbus".HR[26]);
+            "DB_Config".PumpCount := WORD_TO_UINT("DB_Modbus".HR[27]);
+            "DB_Config".SensorCount := WORD_TO_UINT("DB_Modbus".HR[28]);
+            "DB_Config".DiEStopOk := WORD_TO_UINT("DB_Modbus".HR[30]);
+            "DB_Config".Revision := WORD_TO_UINT("DB_Modbus".HR[25]);
+         END_REGION
+      END_IF;
+
+      "DB_Modbus".HR[9] := UINT_TO_WORD(#result);
+      "DB_Modbus".HR[8] := UINT_TO_WORD(#seq);      // cavab həmişə nəticədən SONRA yazılır
+   END_IF;
+
+   "DB_Modbus".HR[10] := UINT_TO_WORD("DB_Config".Revision);
+   "DB_Modbus".HR[11] := UINT_TO_WORD("DB_Config".ValveCount);
+   "DB_Modbus".HR[12] := UINT_TO_WORD("DB_Config".PumpCount);
+   "DB_Modbus".HR[13] := UINT_TO_WORD("DB_Config".SensorCount);
+END_FUNCTION_BLOCK

@@ -1,0 +1,45 @@
+// ============================================================================
+//  Main (OB1) - hər skanda icra olunan ardıcıllıq
+// ============================================================================
+
+DATA_BLOCK "DB_System"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+NON_RETAIN
+"FB_System"
+BEGIN
+END_DATA_BLOCK
+
+DATA_BLOCK "DB_ConfigLoader"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+NON_RETAIN
+"FB_Config"
+BEGIN
+END_DATA_BLOCK
+
+DATA_BLOCK "DB_PlantLogic"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+NON_RETAIN
+"FB_Plant"
+BEGIN
+END_DATA_BLOCK
+
+ORGANIZATION_BLOCK "Main"
+TITLE = 'ValveControl - əsas dövr'
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+BEGIN
+   "DB_Comm"();                                     // 1. serverlə mübadilə
+   "DB_ConfigLoader"();                             // 2. yeni avadanlıq siyahısı
+   "DB_System"();                                   // 3. nəzarət və ümumi əmrlər
+   "DB_PlantLogic"(                                 // 4. klapan, nasos, ötürücülər
+                   ServerOk := "DB_System".ServerOk,
+                   EStopOk := "DB_System".EStopOk,
+                   StopAll := "DB_System".StopAll,
+                   CloseAll := "DB_System".CloseAll,
+                   ResetAll := "DB_System".ResetAll,
+                   SecondPulse := "DB_System".SecondPulse,
+                   IoReady := "DB_System".IoReady);
+END_ORGANIZATION_BLOCK

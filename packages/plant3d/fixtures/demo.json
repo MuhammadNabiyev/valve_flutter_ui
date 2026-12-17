@@ -1,0 +1,2107 @@
+{
+ "nodes": [
+  {
+   "id": "z1",
+   "kind": "zone",
+   "x": 475.0,
+   "y": 320.0,
+   "turns": 0,
+   "w": 870.0,
+   "h": 560.0,
+   "tag": "",
+   "title": "Xam su qəbulu",
+   "props": {}
+  },
+  {
+   "id": "z2",
+   "kind": "zone",
+   "x": 1355.0,
+   "y": 350.0,
+   "turns": 0,
+   "w": 750.0,
+   "h": 620.0,
+   "tag": "",
+   "title": "Filtrasiya",
+   "props": {}
+  },
+  {
+   "id": "z3",
+   "kind": "zone",
+   "x": 310.0,
+   "y": 822.5,
+   "turns": 0,
+   "w": 540.0,
+   "h": 355.0,
+   "tag": "",
+   "title": "Reagent təsərrüfatı",
+   "props": {}
+  },
+  {
+   "id": "z4",
+   "kind": "zone",
+   "x": 1200.0,
+   "y": 975.0,
+   "turns": 0,
+   "w": 1060.0,
+   "h": 490.0,
+   "tag": "",
+   "title": "Təmiz su və paylama",
+   "props": {}
+  },
+  {
+   "id": "in1",
+   "kind": "terminal",
+   "x": 80.0,
+   "y": 280.0,
+   "turns": 0,
+   "tag": "",
+   "title": "Çaydan",
+   "props": {
+    "role": "source"
+   }
+  },
+  {
+   "id": "in2",
+   "kind": "terminal",
+   "x": 80.0,
+   "y": 480.0,
+   "turns": 0,
+   "tag": "",
+   "title": "Artezian quyusu",
+   "props": {
+    "role": "source"
+   }
+  },
+  {
+   "id": "kv101",
+   "kind": "valve",
+   "x": 190.0,
+   "y": 280.0,
+   "turns": 0,
+   "tag": "KV-101",
+   "title": "Çay suyu girişi",
+   "props": {
+    "style": "gate",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "close"
+   }
+  },
+  {
+   "id": "kv102",
+   "kind": "valve",
+   "x": 190.0,
+   "y": 480.0,
+   "turns": 0,
+   "tag": "KV-102",
+   "title": "Quyu suyu girişi",
+   "props": {
+    "style": "gate",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "close"
+   }
+  },
+  {
+   "id": "tk101",
+   "kind": "tank",
+   "x": 360.0,
+   "y": 380.0,
+   "turns": 0,
+   "w": 160.0,
+   "h": 280.0,
+   "tag": "TK-101",
+   "title": "Xam su çəni",
+   "props": {
+    "sensorId": "lt101"
+   }
+  },
+  {
+   "id": "lt101",
+   "kind": "sensor",
+   "x": 360.0,
+   "y": 160.0,
+   "turns": 0,
+   "tag": "LT-101",
+   "title": "Xam su səviyyəsi",
+   "props": {
+    "letters": "LT",
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "decimals": 0,
+    "low": 15,
+    "high": 92
+   }
+  },
+  {
+   "id": "kv103",
+   "kind": "valve",
+   "x": 530.0,
+   "y": 280.0,
+   "turns": 0,
+   "tag": "KV-103",
+   "title": "Nasos 1 sorma",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "p101",
+   "kind": "pump",
+   "x": 665.0,
+   "y": 280.0,
+   "turns": 0,
+   "tag": "P-101",
+   "title": "Birinci qaldırıcı 1",
+   "props": {
+    "drive": "vfd",
+    "permitId": "kv103",
+    "failSafe": "stop"
+   }
+  },
+  {
+   "id": "kv105",
+   "kind": "valve",
+   "x": 800.0,
+   "y": 280.0,
+   "turns": 0,
+   "tag": "KV-105",
+   "title": "Nasos 1 basqı",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "kv104",
+   "kind": "valve",
+   "x": 530.0,
+   "y": 480.0,
+   "turns": 0,
+   "tag": "KV-104",
+   "title": "Nasos 2 sorma",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "p102",
+   "kind": "pump",
+   "x": 665.0,
+   "y": 480.0,
+   "turns": 0,
+   "tag": "P-102",
+   "title": "Birinci qaldırıcı 2",
+   "props": {
+    "drive": "vfd",
+    "permitId": "kv104",
+    "failSafe": "stop"
+   }
+  },
+  {
+   "id": "kv106",
+   "kind": "valve",
+   "x": 800.0,
+   "y": 480.0,
+   "turns": 0,
+   "tag": "KV-106",
+   "title": "Nasos 2 basqı",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "j1",
+   "kind": "junction",
+   "x": 890.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "j2",
+   "kind": "junction",
+   "x": 950.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "j3",
+   "kind": "junction",
+   "x": 1010.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "pt101",
+   "kind": "sensor",
+   "x": 950.0,
+   "y": 105.0,
+   "turns": 0,
+   "tag": "PT-101",
+   "title": "Basqı təzyiqi",
+   "props": {
+    "letters": "PT",
+    "min": 0,
+    "max": 10,
+    "unit": "bar",
+    "low": 1,
+    "high": 8.5
+   }
+  },
+  {
+   "id": "kv201",
+   "kind": "valve",
+   "x": 1130.0,
+   "y": 200.0,
+   "turns": 0,
+   "tag": "KV-201",
+   "title": "Filtr 1 giriş",
+   "props": {
+    "style": "globe",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "f201",
+   "kind": "filter",
+   "x": 1260.0,
+   "y": 200.0,
+   "turns": 0,
+   "tag": "F-201",
+   "title": "Filtr 1",
+   "props": {}
+  },
+  {
+   "id": "kv202",
+   "kind": "valve",
+   "x": 1390.0,
+   "y": 200.0,
+   "turns": 0,
+   "tag": "KV-202",
+   "title": "Filtr 1 çıxış",
+   "props": {
+    "style": "globe",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "kv203",
+   "kind": "valve",
+   "x": 1130.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "KV-203",
+   "title": "Filtr 2 giriş",
+   "props": {
+    "style": "globe",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "f202",
+   "kind": "filter",
+   "x": 1260.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "F-202",
+   "title": "Filtr 2",
+   "props": {}
+  },
+  {
+   "id": "kv204",
+   "kind": "valve",
+   "x": 1390.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "KV-204",
+   "title": "Filtr 2 çıxış",
+   "props": {
+    "style": "globe",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "kv205",
+   "kind": "valve",
+   "x": 1130.0,
+   "y": 560.0,
+   "turns": 0,
+   "tag": "KV-205",
+   "title": "Filtr 3 giriş",
+   "props": {
+    "style": "globe",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "f203",
+   "kind": "filter",
+   "x": 1260.0,
+   "y": 560.0,
+   "turns": 0,
+   "tag": "F-203",
+   "title": "Filtr 3",
+   "props": {}
+  },
+  {
+   "id": "kv206",
+   "kind": "valve",
+   "x": 1390.0,
+   "y": 560.0,
+   "turns": 0,
+   "tag": "KV-206",
+   "title": "Filtr 3 çıxış",
+   "props": {
+    "style": "globe",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "j4",
+   "kind": "junction",
+   "x": 1490.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "j5",
+   "kind": "junction",
+   "x": 1540.0,
+   "y": 380.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "ft201",
+   "kind": "sensor",
+   "x": 1540.0,
+   "y": 105.0,
+   "turns": 0,
+   "tag": "FT-201",
+   "title": "Filtrdən sonra sərf",
+   "props": {
+    "letters": "FT",
+    "min": 0,
+    "max": 400,
+    "unit": "m³/saat",
+    "decimals": 0
+   }
+  },
+  {
+   "id": "tk301",
+   "kind": "tank",
+   "x": 120.0,
+   "y": 860.0,
+   "turns": 0,
+   "w": 120.0,
+   "h": 160.0,
+   "tag": "TK-301",
+   "title": "Reagent çəni",
+   "props": {
+    "sensorId": "lt301"
+   }
+  },
+  {
+   "id": "lt301",
+   "kind": "sensor",
+   "x": 120.0,
+   "y": 737.0,
+   "turns": 0,
+   "tag": "LT-301",
+   "title": "Reagent səviyyəsi",
+   "props": {
+    "letters": "LT",
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "decimals": 0,
+    "low": 20
+   }
+  },
+  {
+   "id": "kv301",
+   "kind": "valve",
+   "x": 260.0,
+   "y": 860.0,
+   "turns": 0,
+   "tag": "KV-301",
+   "title": "Reagent sorma",
+   "props": {
+    "style": "ball",
+    "mode": "onoff",
+    "travel": 6,
+    "failSafe": "close"
+   }
+  },
+  {
+   "id": "p301",
+   "kind": "pump",
+   "x": 385.0,
+   "y": 860.0,
+   "turns": 0,
+   "tag": "P-301",
+   "title": "Dozator",
+   "props": {
+    "drive": "direct",
+    "permitId": "kv301",
+    "failSafe": "stop"
+   }
+  },
+  {
+   "id": "kv302",
+   "kind": "valve",
+   "x": 510.0,
+   "y": 860.0,
+   "turns": 0,
+   "tag": "KV-302",
+   "title": "Reagent verilməsi",
+   "props": {
+    "style": "ball",
+    "mode": "onoff",
+    "travel": 6,
+    "failSafe": "close"
+   }
+  },
+  {
+   "id": "tk201",
+   "kind": "tank",
+   "x": 780.0,
+   "y": 1000.0,
+   "turns": 0,
+   "w": 160.0,
+   "h": 280.0,
+   "tag": "TK-201",
+   "title": "Təmiz su çəni",
+   "props": {
+    "sensorId": "lt201"
+   }
+  },
+  {
+   "id": "lt201",
+   "kind": "sensor",
+   "x": 780.0,
+   "y": 810.0,
+   "turns": 0,
+   "tag": "LT-201",
+   "title": "Təmiz su səviyyəsi",
+   "props": {
+    "letters": "LT",
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "decimals": 0,
+    "low": 15,
+    "high": 95
+   }
+  },
+  {
+   "id": "kv401",
+   "kind": "valve",
+   "x": 960.0,
+   "y": 900.0,
+   "turns": 0,
+   "tag": "KV-401",
+   "title": "Nasos 3 sorma",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "p201",
+   "kind": "pump",
+   "x": 1095.0,
+   "y": 900.0,
+   "turns": 0,
+   "tag": "P-201",
+   "title": "İkinci qaldırıcı 1",
+   "props": {
+    "drive": "vfd",
+    "permitId": "kv401",
+    "failSafe": "stop"
+   }
+  },
+  {
+   "id": "kv403",
+   "kind": "valve",
+   "x": 1230.0,
+   "y": 900.0,
+   "turns": 0,
+   "tag": "KV-403",
+   "title": "Nasos 3 basqı",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "kv405",
+   "kind": "valve",
+   "x": 1540.0,
+   "y": 900.0,
+   "turns": 0,
+   "tag": "KV-405",
+   "title": "Şəhər xətti",
+   "props": {
+    "style": "gate",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "out1",
+   "kind": "terminal",
+   "x": 1655.0,
+   "y": 900.0,
+   "turns": 0,
+   "tag": "",
+   "title": "Şəhər",
+   "props": {
+    "role": "sink"
+   }
+  },
+  {
+   "id": "kv402",
+   "kind": "valve",
+   "x": 960.0,
+   "y": 1100.0,
+   "turns": 0,
+   "tag": "KV-402",
+   "title": "Nasos 4 sorma",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "p202",
+   "kind": "pump",
+   "x": 1095.0,
+   "y": 1100.0,
+   "turns": 0,
+   "tag": "P-202",
+   "title": "İkinci qaldırıcı 2",
+   "props": {
+    "drive": "vfd",
+    "permitId": "kv402",
+    "failSafe": "stop"
+   }
+  },
+  {
+   "id": "kv404",
+   "kind": "valve",
+   "x": 1230.0,
+   "y": 1100.0,
+   "turns": 0,
+   "tag": "KV-404",
+   "title": "Nasos 4 basqı",
+   "props": {
+    "style": "butterfly",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "kv406",
+   "kind": "valve",
+   "x": 1540.0,
+   "y": 1100.0,
+   "turns": 0,
+   "tag": "KV-406",
+   "title": "Sənaye xətti",
+   "props": {
+    "style": "gate",
+    "mode": "modulating",
+    "travel": 12,
+    "failSafe": "hold"
+   }
+  },
+  {
+   "id": "out2",
+   "kind": "terminal",
+   "x": 1655.0,
+   "y": 1100.0,
+   "turns": 0,
+   "tag": "",
+   "title": "Sənaye",
+   "props": {
+    "role": "sink"
+   }
+  },
+  {
+   "id": "j6",
+   "kind": "junction",
+   "x": 1320.0,
+   "y": 1000.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "j7",
+   "kind": "junction",
+   "x": 1380.0,
+   "y": 1000.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "j8",
+   "kind": "junction",
+   "x": 1440.0,
+   "y": 1000.0,
+   "turns": 0,
+   "tag": "",
+   "title": "",
+   "props": {}
+  },
+  {
+   "id": "pt201",
+   "kind": "sensor",
+   "x": 1380.0,
+   "y": 785.0,
+   "turns": 0,
+   "tag": "PT-201",
+   "title": "Şəbəkə təzyiqi",
+   "props": {
+    "letters": "PT",
+    "min": 0,
+    "max": 10,
+    "unit": "bar",
+    "low": 2,
+    "high": 8
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "b1",
+   "from": [
+    "in1",
+    "p"
+   ],
+   "to": [
+    "kv101",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     100.0,
+     280.0
+    ],
+    [
+     150.0,
+     280.0
+    ]
+   ]
+  },
+  {
+   "id": "b2",
+   "from": [
+    "kv101",
+    "out"
+   ],
+   "to": [
+    "tk101",
+    "lt"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     230.0,
+     280.0
+    ],
+    [
+     280.0,
+     280.0
+    ]
+   ]
+  },
+  {
+   "id": "b3",
+   "from": [
+    "in2",
+    "p"
+   ],
+   "to": [
+    "kv102",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     100.0,
+     480.0
+    ],
+    [
+     150.0,
+     480.0
+    ]
+   ]
+  },
+  {
+   "id": "b4",
+   "from": [
+    "kv102",
+    "out"
+   ],
+   "to": [
+    "tk101",
+    "lb"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     230.0,
+     480.0
+    ],
+    [
+     280.0,
+     480.0
+    ]
+   ]
+  },
+  {
+   "id": "b5",
+   "from": [
+    "lt101",
+    "p"
+   ],
+   "to": [
+    "tk101",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     360.0,
+     200.0
+    ],
+    [
+     360.0,
+     240.0
+    ]
+   ]
+  },
+  {
+   "id": "b6",
+   "from": [
+    "tk101",
+    "rt"
+   ],
+   "to": [
+    "kv103",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     440.0,
+     280.0
+    ],
+    [
+     490.0,
+     280.0
+    ]
+   ]
+  },
+  {
+   "id": "b7",
+   "from": [
+    "kv103",
+    "out"
+   ],
+   "to": [
+    "p101",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     570.0,
+     280.0
+    ],
+    [
+     625.0,
+     280.0
+    ]
+   ]
+  },
+  {
+   "id": "b8",
+   "from": [
+    "p101",
+    "out"
+   ],
+   "to": [
+    "kv105",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     705.0,
+     280.0
+    ],
+    [
+     760.0,
+     280.0
+    ]
+   ]
+  },
+  {
+   "id": "b9",
+   "from": [
+    "kv105",
+    "out"
+   ],
+   "to": [
+    "j1",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     840.0,
+     280.0
+    ],
+    [
+     890.0,
+     280.0
+    ],
+    [
+     890.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b10",
+   "from": [
+    "tk101",
+    "rb"
+   ],
+   "to": [
+    "kv104",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     440.0,
+     480.0
+    ],
+    [
+     490.0,
+     480.0
+    ]
+   ]
+  },
+  {
+   "id": "b11",
+   "from": [
+    "kv104",
+    "out"
+   ],
+   "to": [
+    "p102",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     570.0,
+     480.0
+    ],
+    [
+     625.0,
+     480.0
+    ]
+   ]
+  },
+  {
+   "id": "b12",
+   "from": [
+    "p102",
+    "out"
+   ],
+   "to": [
+    "kv106",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     705.0,
+     480.0
+    ],
+    [
+     760.0,
+     480.0
+    ]
+   ]
+  },
+  {
+   "id": "b13",
+   "from": [
+    "kv106",
+    "out"
+   ],
+   "to": [
+    "j1",
+    "b"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     840.0,
+     480.0
+    ],
+    [
+     890.0,
+     480.0
+    ],
+    [
+     890.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b14",
+   "from": [
+    "j1",
+    "r"
+   ],
+   "to": [
+    "j2",
+    "l"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.3,
+   "path": [
+    [
+     890.0,
+     380.0
+    ],
+    [
+     950.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b15",
+   "from": [
+    "j2",
+    "r"
+   ],
+   "to": [
+    "j3",
+    "l"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.3,
+   "path": [
+    [
+     950.0,
+     380.0
+    ],
+    [
+     1010.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b16",
+   "from": [
+    "pt101",
+    "p"
+   ],
+   "to": [
+    "j2",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     950.0,
+     145.0
+    ],
+    [
+     950.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b17",
+   "from": [
+    "j3",
+    "t"
+   ],
+   "to": [
+    "kv201",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1010.0,
+     380.0
+    ],
+    [
+     1010.0,
+     200.0
+    ],
+    [
+     1090.0,
+     200.0
+    ]
+   ]
+  },
+  {
+   "id": "b18",
+   "from": [
+    "kv201",
+    "out"
+   ],
+   "to": [
+    "f201",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1170.0,
+     200.0
+    ],
+    [
+     1220.0,
+     200.0
+    ]
+   ]
+  },
+  {
+   "id": "b19",
+   "from": [
+    "f201",
+    "out"
+   ],
+   "to": [
+    "kv202",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1300.0,
+     200.0
+    ],
+    [
+     1350.0,
+     200.0
+    ]
+   ]
+  },
+  {
+   "id": "b20",
+   "from": [
+    "kv202",
+    "out"
+   ],
+   "to": [
+    "j4",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1430.0,
+     200.0
+    ],
+    [
+     1490.0,
+     200.0
+    ],
+    [
+     1490.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b21",
+   "from": [
+    "j3",
+    "r"
+   ],
+   "to": [
+    "kv203",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1010.0,
+     380.0
+    ],
+    [
+     1090.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b22",
+   "from": [
+    "kv203",
+    "out"
+   ],
+   "to": [
+    "f202",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1170.0,
+     380.0
+    ],
+    [
+     1220.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b23",
+   "from": [
+    "f202",
+    "out"
+   ],
+   "to": [
+    "kv204",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1300.0,
+     380.0
+    ],
+    [
+     1350.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b24",
+   "from": [
+    "kv204",
+    "out"
+   ],
+   "to": [
+    "j4",
+    "l"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1430.0,
+     380.0
+    ],
+    [
+     1490.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b25",
+   "from": [
+    "j3",
+    "b"
+   ],
+   "to": [
+    "kv205",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1010.0,
+     380.0
+    ],
+    [
+     1010.0,
+     560.0
+    ],
+    [
+     1090.0,
+     560.0
+    ]
+   ]
+  },
+  {
+   "id": "b26",
+   "from": [
+    "kv205",
+    "out"
+   ],
+   "to": [
+    "f203",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1170.0,
+     560.0
+    ],
+    [
+     1220.0,
+     560.0
+    ]
+   ]
+  },
+  {
+   "id": "b27",
+   "from": [
+    "f203",
+    "out"
+   ],
+   "to": [
+    "kv206",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1300.0,
+     560.0
+    ],
+    [
+     1350.0,
+     560.0
+    ]
+   ]
+  },
+  {
+   "id": "b28",
+   "from": [
+    "kv206",
+    "out"
+   ],
+   "to": [
+    "j4",
+    "b"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1430.0,
+     560.0
+    ],
+    [
+     1490.0,
+     560.0
+    ],
+    [
+     1490.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b29",
+   "from": [
+    "j4",
+    "r"
+   ],
+   "to": [
+    "j5",
+    "l"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.3,
+   "path": [
+    [
+     1490.0,
+     380.0
+    ],
+    [
+     1540.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b30",
+   "from": [
+    "ft201",
+    "p"
+   ],
+   "to": [
+    "j5",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1540.0,
+     145.0
+    ],
+    [
+     1540.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b31",
+   "from": [
+    "j5",
+    "b"
+   ],
+   "to": [
+    "tk201",
+    "l"
+   ],
+   "points": [
+    [
+     1540.0,
+     695.0
+    ],
+    [
+     635.0,
+     695.0
+    ],
+    [
+     635.0,
+     1000.0
+    ]
+   ],
+   "medium": "water",
+   "width": 1.3,
+   "path": [
+    [
+     1540.0,
+     380.0
+    ],
+    [
+     1540.0,
+     695.0
+    ],
+    [
+     635.0,
+     695.0
+    ],
+    [
+     635.0,
+     1000.0
+    ],
+    [
+     700.0,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "b32",
+   "from": [
+    "lt301",
+    "p"
+   ],
+   "to": [
+    "tk301",
+    "t"
+   ],
+   "points": [],
+   "medium": "chemical",
+   "width": 1.0,
+   "path": [
+    [
+     120.0,
+     777.0
+    ],
+    [
+     120.0,
+     797.0
+    ],
+    [
+     120.0,
+     760.0
+    ],
+    [
+     120.0,
+     780.0
+    ]
+   ]
+  },
+  {
+   "id": "b33",
+   "from": [
+    "tk301",
+    "r"
+   ],
+   "to": [
+    "kv301",
+    "in"
+   ],
+   "points": [],
+   "medium": "chemical",
+   "width": 1.0,
+   "path": [
+    [
+     180.0,
+     860.0
+    ],
+    [
+     220.0,
+     860.0
+    ]
+   ]
+  },
+  {
+   "id": "b34",
+   "from": [
+    "kv301",
+    "out"
+   ],
+   "to": [
+    "p301",
+    "in"
+   ],
+   "points": [],
+   "medium": "chemical",
+   "width": 1.0,
+   "path": [
+    [
+     300.0,
+     860.0
+    ],
+    [
+     345.0,
+     860.0
+    ]
+   ]
+  },
+  {
+   "id": "b35",
+   "from": [
+    "p301",
+    "out"
+   ],
+   "to": [
+    "kv302",
+    "in"
+   ],
+   "points": [],
+   "medium": "chemical",
+   "width": 1.0,
+   "path": [
+    [
+     425.0,
+     860.0
+    ],
+    [
+     470.0,
+     860.0
+    ]
+   ]
+  },
+  {
+   "id": "b36",
+   "from": [
+    "kv302",
+    "out"
+   ],
+   "to": [
+    "j2",
+    "b"
+   ],
+   "points": [
+    [
+     605.0,
+     860.0
+    ],
+    [
+     605.0,
+     630.0
+    ],
+    [
+     950.0,
+     630.0
+    ]
+   ],
+   "medium": "chemical",
+   "width": 1.0,
+   "path": [
+    [
+     550.0,
+     860.0
+    ],
+    [
+     605.0,
+     860.0
+    ],
+    [
+     605.0,
+     630.0
+    ],
+    [
+     950.0,
+     630.0
+    ],
+    [
+     950.0,
+     380.0
+    ]
+   ]
+  },
+  {
+   "id": "b37",
+   "from": [
+    "lt201",
+    "p"
+   ],
+   "to": [
+    "tk201",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     780.0,
+     850.0
+    ],
+    [
+     780.0,
+     870.0
+    ],
+    [
+     780.0,
+     840.0
+    ],
+    [
+     780.0,
+     860.0
+    ]
+   ]
+  },
+  {
+   "id": "b38",
+   "from": [
+    "tk201",
+    "rt"
+   ],
+   "to": [
+    "kv401",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     860.0,
+     900.0
+    ],
+    [
+     920.0,
+     900.0
+    ]
+   ]
+  },
+  {
+   "id": "b39",
+   "from": [
+    "kv401",
+    "out"
+   ],
+   "to": [
+    "p201",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1000.0,
+     900.0
+    ],
+    [
+     1055.0,
+     900.0
+    ]
+   ]
+  },
+  {
+   "id": "b40",
+   "from": [
+    "p201",
+    "out"
+   ],
+   "to": [
+    "kv403",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1135.0,
+     900.0
+    ],
+    [
+     1190.0,
+     900.0
+    ]
+   ]
+  },
+  {
+   "id": "b41",
+   "from": [
+    "kv403",
+    "out"
+   ],
+   "to": [
+    "j6",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1270.0,
+     900.0
+    ],
+    [
+     1320.0,
+     900.0
+    ],
+    [
+     1320.0,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "b42",
+   "from": [
+    "tk201",
+    "rb"
+   ],
+   "to": [
+    "kv402",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     860.0,
+     1100.0
+    ],
+    [
+     920.0,
+     1100.0
+    ]
+   ]
+  },
+  {
+   "id": "b43",
+   "from": [
+    "kv402",
+    "out"
+   ],
+   "to": [
+    "p202",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1000.0,
+     1100.0
+    ],
+    [
+     1055.0,
+     1100.0
+    ]
+   ]
+  },
+  {
+   "id": "b44",
+   "from": [
+    "p202",
+    "out"
+   ],
+   "to": [
+    "kv404",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1135.0,
+     1100.0
+    ],
+    [
+     1190.0,
+     1100.0
+    ]
+   ]
+  },
+  {
+   "id": "b45",
+   "from": [
+    "kv404",
+    "out"
+   ],
+   "to": [
+    "j6",
+    "b"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1270.0,
+     1100.0
+    ],
+    [
+     1320.0,
+     1100.0
+    ],
+    [
+     1320.0,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "b46",
+   "from": [
+    "j6",
+    "r"
+   ],
+   "to": [
+    "j7",
+    "l"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.3,
+   "path": [
+    [
+     1320.0,
+     1000.0
+    ],
+    [
+     1380.0,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "b47",
+   "from": [
+    "j7",
+    "r"
+   ],
+   "to": [
+    "j8",
+    "l"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.3,
+   "path": [
+    [
+     1380.0,
+     1000.0
+    ],
+    [
+     1440.0,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "b48",
+   "from": [
+    "pt201",
+    "p"
+   ],
+   "to": [
+    "j7",
+    "t"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1380.0,
+     825.0
+    ],
+    [
+     1380.0,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "b49",
+   "from": [
+    "j8",
+    "t"
+   ],
+   "to": [
+    "kv405",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1440.0,
+     1000.0
+    ],
+    [
+     1440.0,
+     900.0
+    ],
+    [
+     1500.0,
+     900.0
+    ]
+   ]
+  },
+  {
+   "id": "b50",
+   "from": [
+    "kv405",
+    "out"
+   ],
+   "to": [
+    "out1",
+    "p"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1580.0,
+     900.0
+    ],
+    [
+     1635.0,
+     900.0
+    ]
+   ]
+  },
+  {
+   "id": "b51",
+   "from": [
+    "j8",
+    "b"
+   ],
+   "to": [
+    "kv406",
+    "in"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1440.0,
+     1000.0
+    ],
+    [
+     1440.0,
+     1100.0
+    ],
+    [
+     1500.0,
+     1100.0
+    ]
+   ]
+  },
+  {
+   "id": "b52",
+   "from": [
+    "kv406",
+    "out"
+   ],
+   "to": [
+    "out2",
+    "p"
+   ],
+   "points": [],
+   "medium": "water",
+   "width": 1.0,
+   "path": [
+    [
+     1580.0,
+     1100.0
+    ],
+    [
+     1635.0,
+     1100.0
+    ]
+   ]
+  }
+ ],
+ "boundary": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   1770.0,
+   0.0
+  ],
+  [
+   1770.0,
+   1260.0
+  ],
+  [
+   630.0,
+   1260.0
+  ],
+  [
+   630.0,
+   1040.0
+  ],
+  [
+   0.0,
+   1040.0
+  ]
+ ]
+}

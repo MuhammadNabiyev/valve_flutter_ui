@@ -1,0 +1,13 @@
+linter:
+  rules:
+    - avoid_print
+    - avoid_unnecessary_containers
+    - cancel_subscriptions
+    - close_sinks
+    - curly_braces_in_flow_control_structures
+    - empty_catches
+    - no_duplicate_case_values
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_fields
+    - use_key_in_widget_constructors

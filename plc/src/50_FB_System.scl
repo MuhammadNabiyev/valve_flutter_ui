@@ -1,0 +1,96 @@
+// ============================================================================
+//  FB_System - ürək döyüntüsü, serverə nəzarət, qəza stopu, ümumi əmrlər
+// ============================================================================
+
+FUNCTION_BLOCK "FB_System"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_OUTPUT
+      ServerOk : Bool;
+      EStopOk : Bool;
+      StopAll : Bool;       // bir skan TRUE
+      CloseAll : Bool;      // bir skan TRUE
+      ResetAll : Bool;      // bir skan TRUE
+      SecondPulse : Bool;   // saniyədə bir skan TRUE
+      IoReady : Bool;       // işə düşəndən və ya yeni siyahıdan sonra girişlər oturub
+   END_VAR
+   VAR
+      Started : Bool;
+      Heartbeat : UInt;
+      LastServerBeat : UInt;
+      ServerSeen : Bool;
+      LastSysSeq : UInt;
+      BeatTimer : TON_TIME;
+      ServerTimer : TON_TIME;
+      LastRevision : UInt;
+      SettleTimer : TON_TIME;
+   END_VAR
+   VAR_TEMP
+      beat : UInt;
+      seq : UInt;
+      code : UInt;
+      beatChanged : Bool;
+   END_VAR
+   VAR CONSTANT
+      SERVER_TIMEOUT : Time := T#5s;
+      IO_SETTLE : Time := T#500ms;
+   END_VAR
+
+BEGIN
+   // PLC-nin ürək döyüntüsü: server buna baxıb PLC-nin işlədiyini bilir
+   #SecondPulse := #BeatTimer.Q;
+   #BeatTimer(IN := NOT #SecondPulse, PT := T#1s);
+   IF #SecondPulse THEN
+      IF #Heartbeat >= 65535 THEN
+         #Heartbeat := 0;
+      END_IF;
+      #Heartbeat := #Heartbeat + 1;
+   END_IF;
+
+   // Serverin ürək döyüntüsü: 5 s dəyişməsə, əlaqə itmiş sayılır
+   #beat := WORD_TO_UINT("DB_Modbus".HR[20]);
+   #beatChanged := #beat <> #LastServerBeat;
+   #LastServerBeat := #beat;
+   IF #beatChanged THEN
+      #ServerSeen := TRUE;
+   END_IF;
+   #ServerTimer(IN := NOT #beatChanged, PT := #SERVER_TIMEOUT);
+   #ServerOk := #ServerSeen AND NOT #ServerTimer.Q;
+
+   // Enerji qayıdanda giriş modulları bir neçə yüz ms gec hazır olur. Bu müddətdə
+   // oxunan sıfırlar nasazlıq sayılmır, yoxsa hər klapanda yalançı nasazlıq qalardı.
+   #SettleTimer(IN := "DB_Config".Revision = #LastRevision, PT := #IO_SETTLE);
+   #LastRevision := "DB_Config".Revision;
+   #IoReady := #SettleTimer.Q;
+
+   #EStopOk := "FC_ReadDI"(Addr := "DB_Config".DiEStopOk, IfNotWired := TRUE);
+
+   // Bütün zavoda aid əmrlər
+   #StopAll := FALSE;
+   #CloseAll := FALSE;
+   #ResetAll := FALSE;
+   #seq := WORD_TO_UINT("DB_Modbus".HR[22]);
+   IF NOT #Started THEN
+      #LastSysSeq := #seq;
+      #Started := TRUE;
+   END_IF;
+   IF #seq <> #LastSysSeq THEN
+      #LastSysSeq := #seq;
+      #code := WORD_TO_UINT("DB_Modbus".HR[21]);
+      #ResetAll := #code = 1;
+      #StopAll := #code = 2;
+      #CloseAll := (#code = 3) AND #EStopOk;
+   END_IF;
+
+   "DB_Modbus".HR[0] := 16#5643;                    // 'VC': bu PLC-də ValveControl proqramı var
+   "DB_Modbus".HR[1] := 16#1;                       // registr xəritəsinin versiyası
+   "DB_Modbus".HR[2] := UINT_TO_WORD(#Heartbeat);
+   "DB_Modbus".HR[3].%X0 := TRUE;
+   "DB_Modbus".HR[3].%X1 := NOT #EStopOk;
+   "DB_Modbus".HR[3].%X2 := #ServerOk;
+   "DB_Modbus".HR[3].%X4 := "DB_Config".Revision <> 0;
+   "DB_Modbus".HR[4] := 16#40;                      // 64 klapan
+   "DB_Modbus".HR[5] := 16#20;                      // 32 nasos
+   "DB_Modbus".HR[6] := 16#40;                      // 64 ötürücü
+   "DB_Modbus".HR[14] := UINT_TO_WORD(#LastSysSeq);
+END_FUNCTION_BLOCK

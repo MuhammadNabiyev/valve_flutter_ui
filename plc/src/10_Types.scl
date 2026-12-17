@@ -1,0 +1,96 @@
+// ============================================================================
+//  ValveControl - məlumat tipləri (UDT)
+//  Hədəf: Siemens S7-1500 / S7-1200 (FW 4.2+), TIA Portal V16+
+//
+//  Giriş/çıxış ünvanları bir ədədlə verilir:
+//     diskret:  bayt * 8 + bit      (I2.3  ->  2 * 8 + 3 = 19)
+//     analoq:   baytın nömrəsi      (IW256 ->  256)
+//     65535  =  bu siqnal qoşulmayıb
+// ============================================================================
+
+TYPE "UDT_ValveCfg"
+VERSION : 1.0
+   STRUCT
+      Kind : UInt;         // 0 = yoxdur, 1 = aç/bağla, 2 = mövqe ötürücülü (0-100%)
+      DiOpen : UInt;       // son açar: tam açıq
+      DiClosed : UInt;     // son açar: tam bağlı
+      DiHealthy : UInt;    // mühərrik mühafizəsi, NC kontakt: 1 = saz
+      DiRemote : UInt;     // seçici açar: 1 = uzaqdan, 0 = yerli
+      DoOpen : UInt;       // kontaktor: aç
+      DoClose : UInt;      // kontaktor: bağla
+      AiPosition : UInt;   // 4-20 mA mövqe
+      TravelTime : UInt;   // tam gediş müddəti, 0.1 s
+      FailSafe : UInt;     // server itəndə: 0 = yerində qal, 1 = bağla, 2 = aç
+      Deadband : UInt;     // mövqe dəqiqliyi, 0.1 %
+   END_STRUCT;
+END_TYPE
+
+TYPE "UDT_ValveCmd"
+VERSION : 1.0
+   STRUCT
+      Setpoint : UInt;     // 0..1000 = 0.0..100.0 %
+      Code : UInt;         // 1 = aç, 2 = bağla, 3 = mövqeyə get, 4 = dayan, 5 = nasazlığı sıfırla
+      Seq : UInt;          // hər yeni əmrdə dəyişir
+   END_STRUCT;
+END_TYPE
+
+TYPE "UDT_ValveSts"
+VERSION : 1.0
+   STRUCT
+      Bits : Word;         // bitlərin mənası: REGISTER_MAP.md
+      Position : UInt;     // 0..1000
+      Fault : UInt;        // 0 = yoxdur, 1 = gediş vaxtı, 2 = hər iki son açar, 3 = mühərrik, 4 = mövqe siqnalı
+      AckSeq : UInt;       // PLC-nin cavab verdiyi son əmr
+      Result : UInt;       // 1 = qəbul, 2 = yerli rejim, 3 = qəza stopu, 4 = nasazlıq, 5 = dəstəklənmir
+      Target : UInt;       // cari hədəf
+      LastTravel : UInt;   // son hərəkətin müddəti, 0.1 s
+      Cycles : UInt;       // tam açılma sayı
+   END_STRUCT;
+END_TYPE
+
+TYPE "UDT_PumpCfg"
+VERSION : 1.0
+   STRUCT
+      Kind : UInt;         // 0 = yoxdur, 1 = birbaşa qoşulma, 2 = tezlik çeviricisi
+      DiRunning : UInt;    // kontaktorun əks əlaqəsi
+      DiHealthy : UInt;    // NC kontakt: 1 = saz
+      DiRemote : UInt;     // 1 = uzaqdan, 0 = yerli
+      DoRun : UInt;        // işə sal
+      AqSpeed : UInt;      // sürət tapşırığı (analoq çıxış)
+      AiSpeed : UInt;      // ölçülən sürət (analoq giriş)
+      FeedbackTime : UInt; // əks əlaqəni gözləmə müddəti, 0.1 s
+      FailSafe : UInt;     // server itəndə: 0 = davam et, 1 = dayan
+      PermitValve : UInt;  // 1..64: bu klapan açıq olmasa nasos işləmir, 0 = şərt yoxdur
+   END_STRUCT;
+END_TYPE
+
+TYPE "UDT_PumpCmd"
+VERSION : 1.0
+   STRUCT
+      Speed : UInt;        // 0..1000 = 0.0..100.0 %
+      Code : UInt;         // 1 = işə sal, 2 = dayandır, 3 = sürəti dəyiş, 5 = nasazlığı sıfırla
+      Seq : UInt;
+   END_STRUCT;
+END_TYPE
+
+TYPE "UDT_PumpSts"
+VERSION : 1.0
+   STRUCT
+      Bits : Word;
+      Speed : UInt;        // ölçülən sürət, 0..1000
+      Fault : UInt;        // 0 = yoxdur, 3 = mühərrik, 5 = əks əlaqə gəlmədi, 6 = əks əlaqə itdi
+      AckSeq : UInt;
+      Result : UInt;       // 1 = qəbul, 2 = yerli, 3 = qəza stopu, 4 = nasazlıq, 5 = dəstəklənmir, 6 = klapan bağlıdır
+      SpeedSet : UInt;     // cari sürət tapşırığı
+      RunHours : UInt;     // iş saatı
+      Starts : UInt;       // işə salınma sayı
+   END_STRUCT;
+END_TYPE
+
+TYPE "UDT_SensorCfg"
+VERSION : 1.0
+   STRUCT
+      Kind : UInt;         // 0 = yoxdur, 1 = 4-20 mA
+      AiValue : UInt;
+   END_STRUCT;
+END_TYPE

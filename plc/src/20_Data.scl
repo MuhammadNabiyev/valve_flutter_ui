@@ -1,0 +1,46 @@
+// ============================================================================
+//  Məlumat blokları
+// ============================================================================
+
+// Modbus TCP holding registerləri. Serverin gördüyü yeganə yaddaş budur.
+// Ünvanların tam siyahısı: plc/REGISTER_MAP.md
+DATA_BLOCK "DB_Modbus"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 1.0
+NON_RETAIN
+   VAR
+      HR : Array[0..5999] of Word;
+   END_VAR
+BEGIN
+END_DATA_BLOCK
+
+// Avadanlıq siyahısı. RETAIN: enerji kəsilsə də saxlanılır.
+DATA_BLOCK "DB_Config"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR RETAIN
+      Revision : UInt;
+      ValveCount : UInt;
+      PumpCount : UInt;
+      SensorCount : UInt;
+      DiEStopOk : UInt := 65535;      // qəza stopu, NC kontakt: 1 = normal
+      Valve : Array[1..64] of "UDT_ValveCfg";
+      Pump : Array[1..32] of "UDT_PumpCfg";
+      Sensor : Array[1..64] of "UDT_SensorCfg";
+   END_VAR
+BEGIN
+END_DATA_BLOCK
+
+// Cari əmrlər və vəziyyətlər
+DATA_BLOCK "DB_Plant"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+NON_RETAIN
+   VAR
+      ValveCmd : Array[1..64] of "UDT_ValveCmd";
+      ValveSts : Array[1..64] of "UDT_ValveSts";
+      PumpCmd : Array[1..32] of "UDT_PumpCmd";
+      PumpSts : Array[1..32] of "UDT_PumpSts";
+   END_VAR
+BEGIN
+END_DATA_BLOCK

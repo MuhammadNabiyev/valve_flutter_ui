@@ -1,0 +1,29 @@
+// ============================================================================
+//  FB_Comm - Modbus TCP server (port 502)
+//
+//  MB_SERVER bir anda bir müştəriyə xidmət edir, müştəri zavodun serveridir.
+//  InterfaceId - PROFINET interfeysinin aparat nömrəsi (S7-1500/1200-də adətən 64).
+// ============================================================================
+
+FUNCTION_BLOCK "FB_Comm"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR
+      Server : MB_SERVER;
+      Connection : TCON_IP_v4 := (InterfaceId := 64, ID := 1, ConnectionType := 11,
+                                  ActiveEstablished := FALSE, LocalPort := 502);
+   END_VAR
+
+BEGIN
+   #Server(DISCONNECT := FALSE,
+           MB_HOLD_REG := "DB_Modbus".HR,
+           CONNECT := #Connection);
+END_FUNCTION_BLOCK
+
+DATA_BLOCK "DB_Comm"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+NON_RETAIN
+"FB_Comm"
+BEGIN
+END_DATA_BLOCK

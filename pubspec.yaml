@@ -1,24 +1,43 @@
-name: flutter_webview_project
-description: A Flutter WebView project
-publish_to: 'none'
-version: 1.0.0+1
-
+name: valve_control
+description: ValveControl - plant valve and pump control.
+publish_to: none
+version: 2.0.0+1
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
 dependencies:
   flutter:
     sdk: flutter
-  webview_windows: ^0.4.0
-
+  flutter_localizations:
+    sdk: flutter
+  axin:
+    path: packages/axin
+  plant3d:
+    path: packages/plant3d
+  vc_ui:
+    path: packages/vc_ui
+  collection: any
+  flutter_map: ^7.0.2
+  http: ^1.6.0
+  latlong2: ^0.9.1
+  provider: ^6.1.2
+  shared_preferences: ^2.3.0
+  socket_io_client: ^3.1.4
+  vector_map_tiles: ^8.0.0
+  vector_tile_renderer: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
-
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 flutter:
   uses-material-design: true
   assets:
-    - assets/web/index.html
-    - assets/web/styles.css
-    - assets/web/script.js
+    - assets/entry/
+flutter_launcher_icons:
+  windows:
+    generate: true
+    image_path: "logo.png"
+    icon_size: 256

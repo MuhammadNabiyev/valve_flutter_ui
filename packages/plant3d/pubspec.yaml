@@ -1,0 +1,17 @@
+name: plant3d
+description: "Zavodun canlı 3D görünüşü. Səhnə WebGL-dədir (engine/), pəncərəyə Windows-un WebView2 komponenti ilə qoyulur."
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.8.0
+dependencies:
+  flutter:
+    sdk: flutter
+  axin:
+    path: ../axin
+  webview_windows: ^0.4.0
+dev_dependencies:
+  flutter_lints: ^5.0.0
+flutter:
+  assets:
+    - assets/

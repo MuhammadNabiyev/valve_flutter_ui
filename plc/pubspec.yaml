@@ -1,0 +1,13 @@
+# Simulyator bu qovluqdakı SCL fayllarını olduğu kimi oxuyur: PLC-yə yüklənən proqramla simulyatordakı eyni fayldır.
+name: valve_plc
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  assets:
+    - src/

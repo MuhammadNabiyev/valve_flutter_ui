@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local code graph cache
+/graft/
+/test_output/
+/packages/plant3d/engine/node_modules/
+/packages/plant3d/engine/shots/
+/dist/
+/.ignore
+
+# Credentials stay on this machine
+/.secrets/

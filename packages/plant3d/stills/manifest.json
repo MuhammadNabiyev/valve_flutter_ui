@@ -1,0 +1,233 @@
+{
+  "frame": [
+    336,
+    318
+  ],
+  "valves": {
+    "columns": 7,
+    "rows": 3,
+    "positions": [
+      0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1
+    ],
+    "gate": {
+      "camera": {
+        "width": 336,
+        "height": 318,
+        "cols": 7,
+        "rows": 3,
+        "camera": [
+          -3.1635294651444723,
+          5.717926491231978,
+          4.99240344758212
+        ],
+        "target": [
+          0.0016231007930081365,
+          1.971419372367205,
+          -0.23978752876351217
+        ]
+      }
+    },
+    "globe": {
+      "camera": {
+        "width": 336,
+        "height": 318,
+        "cols": 7,
+        "rows": 3,
+        "camera": [
+          -2.793704639915694,
+          4.780247693289792,
+          4.338166207000879
+        ],
+        "target": [
+          -0.048327717366387496,
+          1.5306178665987764,
+          -0.20010993027450594
+        ]
+      }
+    },
+    "butterfly": {
+      "camera": {
+        "width": 336,
+        "height": 318,
+        "cols": 7,
+        "rows": 3,
+        "camera": [
+          -2.8414607770796394,
+          4.6296466382920825,
+          4.41710743888273
+        ],
+        "target": [
+          -0.04803427024015287,
+          1.3231417934616696,
+          -0.20059760303560673
+        ]
+      }
+    },
+    "ball": {
+      "camera": {
+        "width": 336,
+        "height": 318,
+        "cols": 7,
+        "rows": 3,
+        "camera": [
+          -2.844227571730193,
+          4.620921181781071,
+          4.421680866421972
+        ],
+        "target": [
+          -0.04447059219986958,
+          1.3069231243778312,
+          -0.20648883443427835
+        ]
+      }
+    }
+  },
+  "pump": {
+    "columns": 4,
+    "rows": 3,
+    "angles": [
+      0,
+      0.5235987755982988,
+      1.0471975511965976,
+      1.5707963267948966,
+      2.0943951023931953,
+      2.6179938779914944,
+      3.141592653589793,
+      3.665191429188092,
+      4.1887902047863905,
+      4.71238898038469,
+      5.235987755982989,
+      5.759586531581287
+    ],
+    "camera": {
+      "width": 336,
+      "height": 318,
+      "cols": 4,
+      "rows": 3,
+      "camera": [
+        -3.779617895255975,
+        6.349525524982754,
+        6.221460272718651
+      ],
+      "target": [
+        0.01941674975433316,
+        1.8527090063991245,
+        -0.05857658944124744
+      ]
+    }
+  },
+  "icons": [
+    192,
+    192
+  ],
+  "files": [
+    {
+      "name": "valve_gate.webp",
+      "bytes": 235956
+    },
+    {
+      "name": "valve_gate_lamp.webp",
+      "bytes": 12948
+    },
+    {
+      "name": "valve_globe.webp",
+      "bytes": 269838
+    },
+    {
+      "name": "valve_globe_lamp.webp",
+      "bytes": 12904
+    },
+    {
+      "name": "valve_butterfly.webp",
+      "bytes": 264168
+    },
+    {
+      "name": "valve_butterfly_lamp.webp",
+      "bytes": 12852
+    },
+    {
+      "name": "valve_ball.webp",
+      "bytes": 264250
+    },
+    {
+      "name": "valve_ball_lamp.webp",
+      "bytes": 12814
+    },
+    {
+      "name": "pump.webp",
+      "bytes": 127114
+    },
+    {
+      "name": "pump_lamp.webp",
+      "bytes": 12960
+    },
+    {
+      "name": "icon_valve_gate.webp",
+      "bytes": 9256
+    },
+    {
+      "name": "icon_valve_globe.webp",
+      "bytes": 10406
+    },
+    {
+      "name": "icon_valve_butterfly.webp",
+      "bytes": 9820
+    },
+    {
+      "name": "icon_valve_ball.webp",
+      "bytes": 9602
+    },
+    {
+      "name": "icon_pump.webp",
+      "bytes": 7126
+    },
+    {
+      "name": "icon_tank.webp",
+      "bytes": 11646
+    },
+    {
+      "name": "icon_filter.webp",
+      "bytes": 7404
+    },
+    {
+      "name": "icon_exchanger.webp",
+      "bytes": 10608
+    },
+    {
+      "name": "icon_sensor.webp",
+      "bytes": 6906
+    },
+    {
+      "name": "icon_source.webp",
+      "bytes": 9156
+    },
+    {
+      "name": "icon_sink.webp",
+      "bytes": 9798
+    },
+    {
+      "name": "login.webp",
+      "bytes": 386690
+    }
+  ]
+}

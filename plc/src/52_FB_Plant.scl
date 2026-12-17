@@ -1,0 +1,115 @@
+// ============================================================================
+//  FB_Plant - bütün klapan, nasos və ötürücüləri bir dövrdə işlədir
+// ============================================================================
+
+FUNCTION_BLOCK "FB_Plant"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_INPUT
+      ServerOk : Bool;
+      EStopOk : Bool;
+      StopAll : Bool;
+      CloseAll : Bool;
+      ResetAll : Bool;
+      IoReady : Bool;
+      SecondPulse : Bool;
+   END_VAR
+   VAR_OUTPUT
+      AnyFault : Bool;
+   END_VAR
+   VAR
+      Valve : Array[1..64] of "FB_Valve";
+      Pump : Array[1..32] of "FB_Pump";
+   END_VAR
+   VAR_TEMP
+      i : Int;
+      b : Int;
+      p : UInt;
+      permit : Bool;
+      valid : Bool;
+      raw : Int;
+      dummy : UInt;
+      bits : Word;
+   END_VAR
+
+BEGIN
+   #AnyFault := FALSE;
+
+   REGION Klapanlar
+      FOR #i := 1 TO 64 DO
+         #b := 2000 + (#i - 1) * 4;
+         "DB_Plant".ValveCmd[#i].Setpoint := WORD_TO_UINT("DB_Modbus".HR[#b]);
+         "DB_Plant".ValveCmd[#i].Code := WORD_TO_UINT("DB_Modbus".HR[#b + 1]);
+         "DB_Plant".ValveCmd[#i].Seq := WORD_TO_UINT("DB_Modbus".HR[#b + 2]);
+
+         #Valve[#i](ServerOk := #ServerOk, EStopOk := #EStopOk,
+                    StopAll := #StopAll, CloseAll := #CloseAll, ResetAll := #ResetAll,
+                    IoReady := #IoReady,
+                    Cfg := "DB_Config".Valve[#i],
+                    Cmd := "DB_Plant".ValveCmd[#i],
+                    Sts := "DB_Plant".ValveSts[#i]);
+
+         #b := 100 + (#i - 1) * 8;
+         "DB_Modbus".HR[#b] := "DB_Plant".ValveSts[#i].Bits;
+         "DB_Modbus".HR[#b + 1] := UINT_TO_WORD("DB_Plant".ValveSts[#i].Position);
+         "DB_Modbus".HR[#b + 2] := UINT_TO_WORD("DB_Plant".ValveSts[#i].Fault);
+         "DB_Modbus".HR[#b + 3] := UINT_TO_WORD("DB_Plant".ValveSts[#i].AckSeq);
+         "DB_Modbus".HR[#b + 4] := UINT_TO_WORD("DB_Plant".ValveSts[#i].Result);
+         "DB_Modbus".HR[#b + 5] := UINT_TO_WORD("DB_Plant".ValveSts[#i].Target);
+         "DB_Modbus".HR[#b + 6] := UINT_TO_WORD("DB_Plant".ValveSts[#i].LastTravel);
+         "DB_Modbus".HR[#b + 7] := UINT_TO_WORD("DB_Plant".ValveSts[#i].Cycles);
+         #AnyFault := #AnyFault OR "DB_Plant".ValveSts[#i].Bits.%X4;
+      END_FOR;
+   END_REGION
+
+   REGION Nasoslar
+      FOR #i := 1 TO 32 DO
+         #b := 2300 + (#i - 1) * 4;
+         "DB_Plant".PumpCmd[#i].Speed := WORD_TO_UINT("DB_Modbus".HR[#b]);
+         "DB_Plant".PumpCmd[#i].Code := WORD_TO_UINT("DB_Modbus".HR[#b + 1]);
+         "DB_Plant".PumpCmd[#i].Seq := WORD_TO_UINT("DB_Modbus".HR[#b + 2]);
+
+         #permit := TRUE;
+         #p := "DB_Config".Pump[#i].PermitValve;
+         IF #p >= 1 AND #p <= 64 THEN
+            #permit := "DB_Plant".ValveSts[#p].Position >= 50;
+         END_IF;
+
+         #Pump[#i](ServerOk := #ServerOk, EStopOk := #EStopOk,
+                   StopAll := #StopAll, ResetAll := #ResetAll, IoReady := #IoReady,
+                   Permit := #permit, SecondPulse := #SecondPulse,
+                   Cfg := "DB_Config".Pump[#i],
+                   Cmd := "DB_Plant".PumpCmd[#i],
+                   Sts := "DB_Plant".PumpSts[#i]);
+
+         #b := 700 + (#i - 1) * 8;
+         "DB_Modbus".HR[#b] := "DB_Plant".PumpSts[#i].Bits;
+         "DB_Modbus".HR[#b + 1] := UINT_TO_WORD("DB_Plant".PumpSts[#i].Speed);
+         "DB_Modbus".HR[#b + 2] := UINT_TO_WORD("DB_Plant".PumpSts[#i].Fault);
+         "DB_Modbus".HR[#b + 3] := UINT_TO_WORD("DB_Plant".PumpSts[#i].AckSeq);
+         "DB_Modbus".HR[#b + 4] := UINT_TO_WORD("DB_Plant".PumpSts[#i].Result);
+         "DB_Modbus".HR[#b + 5] := UINT_TO_WORD("DB_Plant".PumpSts[#i].SpeedSet);
+         "DB_Modbus".HR[#b + 6] := UINT_TO_WORD("DB_Plant".PumpSts[#i].RunHours);
+         "DB_Modbus".HR[#b + 7] := UINT_TO_WORD("DB_Plant".PumpSts[#i].Starts);
+         #AnyFault := #AnyFault OR "DB_Plant".PumpSts[#i].Bits.%X4;
+      END_FOR;
+   END_REGION
+
+   REGION Ötürücülər
+      FOR #i := 1 TO 64 DO
+         #b := 1000 + (#i - 1) * 2;
+         IF "DB_Config".Sensor[#i].Kind = 0 THEN
+            "DB_Modbus".HR[#b] := 16#0;
+            "DB_Modbus".HR[#b + 1] := 16#0;
+         ELSE
+            #dummy := "FC_ReadAnalog"(Addr := "DB_Config".Sensor[#i].AiValue, Valid => #valid, Raw => #raw);
+            #bits := 16#2;                          // bit1: ötürücü təyin olunub
+            #bits.%X0 := #valid;                    // bit0: siqnal etibarlıdır
+            "DB_Modbus".HR[#b] := INT_TO_WORD(#raw);
+            "DB_Modbus".HR[#b + 1] := #bits;
+         END_IF;
+      END_FOR;
+   END_REGION
+
+   "DB_Modbus".HR[3].%X3 := #AnyFault;
+END_FUNCTION_BLOCK

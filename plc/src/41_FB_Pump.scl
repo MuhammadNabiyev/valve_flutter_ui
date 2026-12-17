@@ -1,0 +1,199 @@
+// ============================================================================
+//  FB_Pump - bir nasos (birbaşa qoşulma və ya tezlik çeviricisi)
+//
+//  PermitValve verilibsə, həmin klapan ən azı 5 % açıq olmadan nasos işə
+//  düşmür, işləyərkən bağlanarsa dayanır. Bu, bağlı xətdə işləmənin qarşısını alır.
+// ============================================================================
+
+FUNCTION_BLOCK "FB_Pump"
+TITLE = 'Nasosun idarəsi'
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_INPUT
+      ServerOk : Bool;
+      EStopOk : Bool;
+      StopAll : Bool;
+      ResetAll : Bool;
+      IoReady : Bool;       // giriş modulları hazırdır
+      Permit : Bool;        // PermitValve şərti ödənir
+      SecondPulse : Bool;   // saniyədə bir skan TRUE
+   END_VAR
+   VAR_IN_OUT
+      Cfg : "UDT_PumpCfg";
+      Cmd : "UDT_PumpCmd";
+      Sts : "UDT_PumpSts";
+   END_VAR
+   VAR
+      State : Int;
+      Run : Bool;           // nasos işləməlidir
+      SpeedSet : UInt;
+      LastSeq : UInt;
+      ServerWasOk : Bool;
+      RunSeconds : UDInt;
+      FeedbackTimer : TON_TIME;
+   END_VAR
+   VAR_TEMP
+      running : Bool;
+      healthy : Bool;
+      remote : Bool;
+      analogOk : Bool;
+      raw : Int;
+      fault : UInt;
+   END_VAR
+   VAR CONSTANT
+      ST_STOPPED : Int := 0;
+      ST_STARTING : Int := 1;
+      ST_RUNNING : Int := 2;
+      ST_STOPPING : Int := 3;
+      ST_FAULT : Int := 9;
+   END_VAR
+
+BEGIN
+   IF #Cfg.Kind = 0 THEN
+      #State := #ST_STOPPED;
+      #Run := FALSE;
+      #LastSeq := #Cmd.Seq;
+      #Sts.Bits := 16#0;
+      #Sts.Speed := 0;
+      #Sts.Fault := 0;
+      #Sts.AckSeq := #Cmd.Seq;
+      #Sts.Result := 0;
+      #Sts.SpeedSet := 0;
+      RETURN;
+   END_IF;
+
+   REGION Sahədən gələn siqnallar
+      #healthy := "FC_ReadDI"(Addr := #Cfg.DiHealthy, IfNotWired := TRUE);
+      #remote := "FC_ReadDI"(Addr := #Cfg.DiRemote, IfNotWired := TRUE);
+      // Əks əlaqə qoşulmayıbsa, çıxışın özü əks əlaqə sayılır
+      #running := "FC_ReadDI"(Addr := #Cfg.DiRunning,
+                              IfNotWired := (#State = #ST_STARTING) OR (#State = #ST_RUNNING));
+   END_REGION
+
+   REGION Əmrin qəbulu
+      IF #Cmd.Seq <> #LastSeq THEN
+         #LastSeq := #Cmd.Seq;
+         #Sts.Result := 1;
+         IF NOT #remote THEN
+            #Sts.Result := 2;
+         ELSIF #Cmd.Code = 2 THEN
+            #Run := FALSE;
+         ELSIF #Cmd.Code = 5 THEN
+            IF #State = #ST_FAULT THEN
+               #State := #ST_STOPPED;
+               #Sts.Fault := 0;
+            END_IF;
+         ELSIF NOT #EStopOk THEN
+            #Sts.Result := 3;
+         ELSIF #State = #ST_FAULT THEN
+            #Sts.Result := 4;
+         ELSIF #Cmd.Code = 1 AND NOT #Permit THEN
+            #Sts.Result := 6;
+         ELSIF #Cmd.Code = 1 THEN
+            #Run := TRUE;
+            IF #Cfg.Kind = 2 THEN
+               #SpeedSet := MIN(IN1 := #Cmd.Speed, IN2 := 1000);
+            ELSE
+               #SpeedSet := 1000;
+            END_IF;
+         ELSIF #Cmd.Code = 3 AND #Cfg.Kind = 2 THEN
+            #SpeedSet := MIN(IN1 := #Cmd.Speed, IN2 := 1000);
+         ELSE
+            #Sts.Result := 5;
+         END_IF;
+         #Sts.AckSeq := #Cmd.Seq;
+      END_IF;
+
+      IF #ResetAll AND #State = #ST_FAULT THEN
+         #State := #ST_STOPPED;
+         #Sts.Fault := 0;
+      END_IF;
+      IF #ServerWasOk AND NOT #ServerOk AND #Cfg.FailSafe = 1 THEN
+         #Run := FALSE;
+      END_IF;
+      #ServerWasOk := #ServerOk;
+      IF #StopAll OR NOT #EStopOk OR NOT #remote OR NOT #Permit THEN
+         #Run := FALSE;
+      END_IF;
+   END_REGION
+
+   REGION Nasazlıqlar
+      #fault := 0;
+      IF NOT #healthy THEN
+         #fault := 3;                               // istilik relesi / çevirici
+      ELSIF #State = #ST_STARTING AND #FeedbackTimer.Q THEN
+         #fault := 5;                               // kontaktor qoşulmadı
+      ELSIF #State = #ST_RUNNING AND #Run AND NOT #running THEN
+         #fault := 6;                               // işləyərkən əks əlaqə itdi
+      END_IF;
+      IF #fault <> 0 AND #IoReady AND #State <> #ST_FAULT THEN
+         #State := #ST_FAULT;
+         #Sts.Fault := #fault;
+         #Run := FALSE;
+      END_IF;
+   END_REGION
+
+   REGION İş rejimi
+      CASE #State OF
+         #ST_STOPPED:
+            IF #Run THEN
+               #State := #ST_STARTING;
+               #Sts.Starts := #Sts.Starts + 1;
+            END_IF;
+         #ST_STARTING:
+            IF NOT #Run THEN
+               #State := #ST_STOPPING;
+            ELSIF #running THEN
+               #State := #ST_RUNNING;
+            END_IF;
+         #ST_RUNNING:
+            IF NOT #Run THEN
+               #State := #ST_STOPPING;
+            END_IF;
+         #ST_STOPPING:
+            IF NOT #running THEN
+               #State := #ST_STOPPED;
+            END_IF;
+         #ST_FAULT:
+            ;
+      END_CASE;
+   END_REGION
+
+   REGION Çıxışlar
+      "FC_WriteDO"(Addr := #Cfg.DoRun, Value := (#State = #ST_STARTING) OR (#State = #ST_RUNNING));
+      IF #Cfg.AqSpeed <> 65535 THEN
+         IF (#State = #ST_STARTING) OR (#State = #ST_RUNNING) THEN
+            POKE_WORD(area := 16#82, dbNumber := 0, byteOffset := UINT_TO_DINT(#Cfg.AqSpeed),
+                      value := DINT_TO_WORD(UINT_TO_DINT(#SpeedSet) * 27648 / 1000));
+         ELSE
+            POKE_WORD(area := 16#82, dbNumber := 0, byteOffset := UINT_TO_DINT(#Cfg.AqSpeed), value := 16#0);
+         END_IF;
+      END_IF;
+      #FeedbackTimer(IN := #State = #ST_STARTING,
+                     PT := DINT_TO_TIME(UINT_TO_DINT(#Cfg.FeedbackTime) * 100));
+   END_REGION
+
+   REGION Vəziyyətin bildirilməsi
+      IF #Cfg.AiSpeed <> 65535 THEN
+         #Sts.Speed := "FC_ReadAnalog"(Addr := #Cfg.AiSpeed, Valid => #analogOk, Raw => #raw);
+      ELSIF #running THEN
+         #Sts.Speed := #SpeedSet;
+      ELSE
+         #Sts.Speed := 0;
+      END_IF;
+      IF #SecondPulse AND #running THEN
+         #RunSeconds := #RunSeconds + 1;
+      END_IF;
+      #Sts.RunHours := UDINT_TO_UINT(#RunSeconds / 3600);
+
+      #Sts.Bits.%X0 := #running;
+      #Sts.Bits.%X1 := #State = #ST_STARTING;
+      #Sts.Bits.%X2 := #State = #ST_STOPPING;
+      #Sts.Bits.%X4 := #State = #ST_FAULT;
+      #Sts.Bits.%X5 := NOT #remote;
+      #Sts.Bits.%X6 := NOT #EStopOk OR NOT #Permit;
+      #Sts.Bits.%X7 := #IoReady AND #remote AND #EStopOk AND #Permit AND #State <> #ST_FAULT;
+      #Sts.Bits.%X9 := TRUE;
+      #Sts.SpeedSet := #SpeedSet;
+   END_REGION
+END_FUNCTION_BLOCK

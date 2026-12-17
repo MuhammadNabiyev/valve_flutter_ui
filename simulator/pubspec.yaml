@@ -1,0 +1,25 @@
+name: valve_simulator
+description: "ValveControl PLC simulyatoru: virtual S7-1500, real SCL proqramı, real Modbus TCP, canlı klapanlar."
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: ^3.8.0
+dependencies:
+  flutter:
+    sdk: flutter
+  axin:
+    path: ../packages/axin
+  plc_core:
+    path: ../packages/plc_core
+  valve_plc:
+    path: ../plc
+  vc_ui:
+    path: ../packages/vc_ui
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
