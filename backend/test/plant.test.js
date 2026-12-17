@@ -13,7 +13,8 @@ const command = (node, action, value, token = operator) =>
 const finished = (id) => until(() => commands.find((c) => c.id === id && c.finishedAt), `əmr ${id} bitsin`, 40000);
 
 before(async () => {
-  [s, plc] = await Promise.all([startServer(), startPlc(PLC_PORT, 15521)]);
+  s = await startServer(); // əvvəl server: simulyator başlamasa da after() onu bağlaya bilsin
+  plc = await startPlc(PLC_PORT, 15521);
   admin = await s.admin();
   operator = await s.member(admin, "novbe", "superuser");
   viewer = await s.member(admin, "baxan", "user");

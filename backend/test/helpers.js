@@ -1,6 +1,6 @@
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "../src/server.js";
@@ -53,18 +53,28 @@ export async function startServer(overrides = {}) {
 /** PLC simulyatoru: real SCL proqramı, real Modbus TCP. */
 export async function startPlc(port, control) {
   const cwd = join(import.meta.dirname, "../../packages/plc_core");
+  // Təzə klonda paketlər hələ yüklənməyib.
+  if (!existsSync(join(cwd, ".dart_tool/package_config.json"))) execSync("dart pub get", { cwd, stdio: "pipe" });
   const p = spawn("dart", ["run", "bin/plc_sim.dart", "--port", String(port), "--control", String(control)], { cwd, shell: true });
   let out = "";
   p.stdout.on("data", (d) => (out += d));
   p.stderr.on("data", (d) => (out += d));
-  await until(() => out.includes("Control on"), `simulyator: ${out}`, 90000);
+  const kill = async () => {
+    if (p.exitCode !== null) return;
+    spawn("taskkill", ["/pid", String(p.pid), "/T", "/F"], { shell: true });
+    await Promise.race([once(p, "exit"), sleep(3000)]);
+  };
+  try {
+    await until(() => out.includes("Control on") || p.exitCode !== null, "simulyator başlasın", 90000);
+    if (p.exitCode !== null) throw new Error("simulyator dayandı");
+  } catch (e) {
+    await kill();
+    throw new Error(`${e.message}\n${out}`);
+  }
   const api = async (path, method = "GET") => (await fetch(`http://127.0.0.1:${control}${path}`, { method })).json();
   return {
     state: () => api("/state"),
     set: (path) => api(path, "POST"),
-    stop: async () => {
-      spawn("taskkill", ["/pid", String(p.pid), "/T", "/F"], { shell: true });
-      await Promise.race([once(p, "exit"), sleep(3000)]);
-    },
+    stop: kill,
   };
 }
